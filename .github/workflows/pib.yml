@@ -1,0 +1,32 @@
+name: PIB brasileiro
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '37 15 * * *'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - name: Consultar e validar SIDRA
+        run: |
+          for delay in 10 30 60; do
+            python3 atualizar_pib.py && break
+            sleep "$delay"
+          done
+          mkdir site
+          mv PIB.html site/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
