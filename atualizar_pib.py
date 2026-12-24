@@ -30,18 +30,50 @@ def macro(code):
         url = f'https://api.bcb.gov.br/dados/serie/bcdata.sgs.{code}/dados?formato=json&dataInicial=01/01/{year}&dataFinal={end:%d/%m/%Y}'
         for row in json.load(urlopen(url,timeout=40)):
             day = datetime.datetime.strptime(row['data'],'%d/%m/%Y').date()
-            if day.month%3==0 and day<=today:
-                key=f'{day.year}0{day.month//3}'
-                if key in data and (key not in values or day>values[key][0]):
+            if day<=today:
+                key=day.strftime('%Y-%m')
+                if key not in values or day>values[key][0]:
                     values[key]=(day,float(row['valor']))
-    assert dates[-1] in values,code
-    for key,(_,val) in values.items():
-        data[key][str(code)]=val
-    print(code,len(values),values[dates[-1]])
+    assert values,code
+    return {k:v[1] for k,v in values.items()}
+codes=[13522,432,24369,24364,10844,11426,11427,4390]
 with ThreadPoolExecutor(3) as pool:
-    list(pool.map(macro,[13522,432,24369]))
+    raw=dict(zip(codes,pool.map(macro,codes)))
+from urllib.parse import urlencode
+from urllib.request import urlopen
+import json
+def focus(ind):
+    query=urlencode({'$format':'json','$filter':f"Indicador eq '{ind}' and DataReferencia eq '2027' and baseCalculo eq 0",'$select':'Data,Mediana','$orderby':'Data desc','$top':2000}).replace('+','%20')
+    url='https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais?'+query
+    rows=json.load(urlopen(url,timeout=45))['value']
+    print(ind,len(rows),rows[:1])
+    return {x['Data']:x['Mediana'] for x in rows}
+import math
+expect=[focus(ind) for ind in ['PIB Total','IPCA','Selic']]
+assert all(expect)
+monthly={}
+def annual(code,i):
+    vals=[raw[code].get(m) for m in months[i-11:i+1]]
+    if len(vals)==12 and None not in vals:
+        return 100*(math.prod(1+x/100 for x in vals)-1)
+months=sorted(raw[13522])
+for i,m in enumerate(months):
+    y,n=map(int,m.split('-'))
+    q=data.get(f'{y}0{n//3}',{}) if n%3==0 else {}
+    ibc=raw[24364].get(m)
+    prior=raw[24364].get(f'{y-1}-{n:02}')
+    nominal=annual(4390,i)
+    ipca=raw[13522][m]
+    real=100*((100+nominal)/(100+ipca)-1) if nominal is not None else None
+    vals=[ipca,raw[432].get(m),raw[24369].get(m),q.get('6561',{}).get('90707'),
+          100*(ibc/prior-1) if ibc and prior else None,annual(10844,i),annual(11426,i),annual(11427,i),real]
+    monthly[m]=[round(v,5) if v is not None else None for v in vals]
+print(months[-1],monthly[months[-1]])
+assert all(any(row[j] is not None for row in list(monthly.values())[-4:]) for j in range(9))
+extra=json.dumps([monthly,expect],separators=(',',':'))
 for k in dates:
     assert data[k]['584']['90707']>0
 if Path('painel.template').exists():
- Path('PIB.html').write_text(Path('painel.template').read_text().replace('__DATA__',json.dumps({k:data[k] for k in dates},separators=(',',':'))).replace('__DATE__',datetime.date.today().strftime('%d/%m/%Y')))
+ Path('PIB.html').write_text(Path('painel.template').read_text().replace('__EXTRA__',extra).replace('__DATA__',json.dumps({k:data[k] for k in dates},separators=(',',':'))).replace('__DATE__',datetime.date.today().strftime('%d/%m/%Y')))
+
 
