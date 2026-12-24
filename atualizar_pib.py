@@ -73,7 +73,27 @@ assert all(any(row[j] is not None for row in list(monthly.values())[-4:]) for j 
 extra=json.dumps([monthly,expect],separators=(',',':'))
 for k in dates:
     assert data[k]['584']['90707']>0
+import json
+from urllib.request import urlopen
+ip={}
+groups='7169,7170,7445,7486,7558,7625,7660,7712,7766,7786'
+for t in [1419,7060]:
+ rows=json.load(urlopen(f'https://apisidra.ibge.gov.br/values/t/{t}/n1/all/v/63,66,69,2265/p/all/c315/{groups}',timeout=60))[1:]
+ print(t,len(rows),rows[0]['D3C'],rows[-1]['D3C'])
+ for r in rows:
+  try:v=float(r['V'])
+  except ValueError:continue
+  ip.setdefault(r['D3C'],{}).setdefault(r['D4C'],{})[r['D2C']]=v
+basket={m:[[g[c].get(k) for k in ['66','63','69','2265']] for c in groups.split(',')] for m,g in sorted(ip.items())}
+
+for i,(month,rows) in enumerate(basket.items()):
+    assert int(month[:4])*12+int(month[4:])==2012*12+1+i
+    assert abs(sum(x[0] for x in rows[1:])-100)<.002
+    assert abs(sum(x[0]*x[1]/100 for x in rows[1:])-rows[0][1])<.02
+    assert all(x[2] is not None for x in rows)
+assert len(basket)>=179
 if Path('painel.template').exists():
- Path('PIB.html').write_text(Path('painel.template').read_text().replace('__EXTRA__',extra).replace('__DATA__',json.dumps({k:data[k] for k in dates},separators=(',',':'))).replace('__DATE__',datetime.date.today().strftime('%d/%m/%Y')))
+ Path('PIB.html').write_text(Path('painel.template').read_text().replace('__BASKET__',json.dumps(basket,separators=(',',':'))).replace('__EXTRA__',extra).replace('__DATA__',json.dumps({k:data[k] for k in dates},separators=(',',':'))).replace('__DATE__',datetime.date.today().strftime('%d/%m/%Y')))
+
 
 

@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box}body{background:#f2f5f4;color:#163333;margin:0;font:15px system-ui;font-variant-numeric:tabular-nums}main{max-width:1250px;margin:auto;padding:26px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}b.brand{letter-spacing:2px;color:#13675e;font-size:12px}h1{font-size:34px;letter-spacing:-1px;margin:7px 0 15px}h2{font-size:20px;margin:0}small,p,footer{color:#536d6d;font-size:13px;line-height:1.6}button,select{font:inherit;font-size:13px;color:inherit;background:white;cursor:pointer;border:1px solid #cedbd8;padding:9px;border-radius:8px}button:hover,button.on{background:#135e56;color:white}section{background:#103c3b;color:white;border-radius:16px;padding:23px;display:flex;flex-wrap:wrap;gap:22px;margin:10px 0 20px}section div{flex:1;min-width:145px}section small{color:#bddad5}strong{display:block;font-size:26px;margin-top:5px}article{background:white;border:1px solid #dae4e1;border-radius:16px;padding:20px;min-width:0}.grid{display:grid;grid-template-columns:1fr 1.2fr;gap:15px;margin:14px 0}.item{position:relative;display:grid;grid-template-columns:1fr 20% 19%;align-items:center;text-align:left;width:100%;border:0;border-bottom:1px solid #edf1f0;border-radius:5px;padding:13px 6px;font-size:14px}.item span{text-align:right}.item i{position:absolute;bottom:2px;left:6px;background:#2c9486;height:3px;border-radius:4px}.item.active,.item:hover{background:#e3f3ef;color:#12433d}.sub{padding-left:24px;font-size:12px}.head{color:#617878;font-size:12px}.negative{color:#b84424}#plot{position:relative;margin:15px 0}svg{width:100%;display:block;touch-action:pan-y}#tip{position:absolute;background:#103c3b;color:white;padding:8px;font-size:12px;pointer-events:none;border-radius:6px;top:0}a{color:#13675e}summary{cursor:pointer}footer{padding:16px 0}#note{min-height:42px}nav{justify-content:flex-start}#metric{margin:15px 0} @media(max-width:900px){.grid{grid-template-columns:1fr}main,article{padding:13px}strong{font-size:21px}.item{font-size:12px}}
 </style>
-<main><header><div><b class=brand>◩ &nbsp; MACRO BRASIL &nbsp; / &nbsp; ATIVIDADE</b><h1>PIB brasileiro</h1></div><nav><select id=windowSize aria-label="Agregação"><option value=4>Acumulado em 4 trimestres</option><option value=1>Trimestre isolado</option></select><select id=end aria-label="Período final"></select></nav></header>
+<main><nav id=switch><a href="#pib">Atividade · PIB</a><a href="#inflacao">Inflação · IPCA</a></nav><div id=pib><header><div><b class=brand>◩ &nbsp; MACRO BRASIL &nbsp; / &nbsp; ATIVIDADE</b><h1>PIB brasileiro</h1></div><nav><select id=windowSize aria-label="Agregação"><option value=4>Acumulado em 4 trimestres</option><option value=1>Trimestre isolado</option></select><select id=end aria-label="Período final"></select></nav></header>
 <section id=kpi></section>
 <div class=row><nav id=tabs><button>Oferta</button><button>Demanda</button></nav><button id=csv>↓ Exportar histórico CSV</button></div>
 <div class=grid><article><h2 id=title></h2><p>Selecione uma linha para explorar a série histórica.</p><div id=list></div><p id=hint></p></article>
@@ -36,7 +36,31 @@
 <nav class=period><label>De <select id="focusFrom" aria-label="Início focus"></select></label><label>Até <select id="focusTo" aria-label="Fim focus"></select></label><span id="focusQuick"></span></nav><nav id=focusChecks></nav><div id=focusPlot></div>
 <p><a href="https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/aplicacao">Banco Central · Expectativas anuais</a> · Base de cálculo 0. Cada ponto é uma data de pesquisa disponível. Projeções sujeitas a revisão.</p></article>
 <footer><details><summary>Como interpretar os dados</summary><p>O peso divide o valor nominal do componente pelo PIB a preços de mercado. Nos quatro trimestres, somamos os valores antes da divisão. Cada ponto termina no trimestre indicado. Para ver anos fechados, escolha o 4º trimestre na visão acumulada. A série trimestral nominal inclui sazonalidade.</p><p>A variação real compara o volume com o mesmo período um ano antes. O IBGE não publica essa taxa para a variação de estoques. Importações entram com sinal negativo nos valores e pesos da demanda. Sua taxa real acompanha o volume importado. As barras indicam a magnitude do peso. Valores em reais são correntes e refletem também mudanças de preços.</p></details>
-<p>IBGE · Contas Nacionais Trimestrais · <a href="https://sidra.ibge.gov.br/tabela/1846">1846 — Valores correntes</a> · <a href="https://sidra.ibge.gov.br/tabela/5932">5932 — Variações reais</a> · Coleta em __DATE__</p></footer></main>
+<p>IBGE · Contas Nacionais Trimestrais · <a href="https://sidra.ibge.gov.br/tabela/1846">1846 — Valores correntes</a> · <a href="https://sidra.ibge.gov.br/tabela/5932">5932 — Variações reais</a> · Coleta em __DATE__</p></footer></div><style>
+#switch{margin-bottom:22px;border-bottom:1px solid #cbdad6;padding-bottom:14px}
+#switch a{font-weight:600;text-decoration:none;border-radius:9px;padding:10px 20px}
+#switch .current{background:#103c3b;color:white}
+#inflacao .iprow{display:grid;grid-template-columns:43% 18% 18% 21%;text-align:right;align-items:center;font-size:13px;padding:11px 3px;width:100%;border:none;border-bottom:1px solid #edf1f0;border-radius:4px}
+.iprow span:first-child{text-align:left}.iprow.active{background:#e0f2ed;color:#113e39}
+#inflacao .iphead{color:#526e70;font-size:12px}.iprow small{display:block}
+#inflacao .grid{grid-template-columns:1.1fr 1fr}
+#ipDetail{padding:13px;border-left:3px solid #08776b;background:#edf6f3}
+#inflacao .bars{grid-template-columns:41% 1fr 66px}
+@media(max-width:950px){#inflacao .grid{grid-template-columns:1fr}}
+@media(max-width:540px){#inflacao .iprow{font-size:11px;grid-template-columns:39% 20% 20% 21%}}
+</style>
+<div id="inflacao" hidden>
+<header><div><b class=brand>MACRO BRASIL &nbsp; / &nbsp; PREÇOS</b><h1>Inflação · IPCA</h1></div>
+<nav><label>Mês <select id=ipEnd></select></label><select aria-label="Janela do IPCA" id=ipMode><option value=1>No mês</option><option value=2>No ano</option><option value=3>Em 12 meses</option></select></nav></header>
+<section id=ipSummary></section>
+<div class=grid><article><h2>Composição da cesta</h2><p>O peso representa a parcela do gasto das famílias na cesta do IPCA. Selecione um grupo para ver exemplos e acompanhar seu histórico.</p>
+<div class="iprow iphead"><span>Grupo</span><span>Peso (%)</span><span>Variação (%)</span><span>Impacto (p.p.)</span></div>
+<div id=ipRows></div><p id=ipDetail></p></article>
+<article><h2>O que puxou a inflação?</h2><p id=ipLegend></p><div id=ipBars class=bars></div><p id=ipBalance></p>
+<details><summary>Como calculamos a contribuição</summary><p>No mês, multiplicamos o peso percentual de cada grupo pela sua variação e dividimos por 100. Para acumular, multiplicamos cada impacto mensal pelo fator de inflação geral já acumulado desde o início da janela e somamos os resultados. A diferença para o índice publicado aparece separadamente. Os dados de origem são arredondados.</p></details></article></div>
+<article><div class=row><h2 id=ipName></h2><nav><label>Desde <select id=ipStart></select></label><select id=ipMetric aria-label="Métrica histórica"><option value=1>Variação de preços</option><option value=0>Peso na cesta</option><option value=2>Contribuição em p.p.</option></select></nav></div><p id=ipPeriod></p><div id=ipHistory></div></article>
+<article class=more><h2>Como a cesta mudou</h2><p>Participação mensal dos nove grupos no IPCA nacional. Cada coluna representa 100% da cesta. O intervalo segue o gráfico acima.</p><div id=ipStack></div></article>
+<footer>IBGE · IPCA Brasil · <a href="https://sidra.ibge.gov.br/tabela/1419">2012 a 2019</a> · <a href="https://sidra.ibge.gov.br/tabela/7060">Desde 2020</a> · Coleta em __DATE__<p>A estrutura da cesta mudou em janeiro de 2020. De janeiro a novembro daquele ano, quando falta a taxa de 12 meses na tabela, o painel compõe as variações mensais publicadas. O resultado é aproximado.</p></footer></div></main>
 <script>
 const data=__DATA__,dates=Object.keys(data).sort(),$=id=>document.getElementById(id),names={90687:'Agropecuária',90691:'Indústria',90696:'Serviços',90706:'Impostos líquidos',90707:'PIB total',90705:'Valor adicionado',90692:'Extrativas',90693:'Transformação',90694:'Construção',90695:'Energia, água e resíduos',90697:'Comércio',90698:'Transporte e correio',90699:'Informação e comunicação',90700:'Finanças e seguros',90701:'Outros serviços',90702:'Atividades imobiliárias',90703:'Administração, saúde e educação públicas e seguridade',93404:'Consumo das famílias',93405:'Consumo do governo',93406:'Investimento fixo (FBCF)',102880:'Variação de estoques',93407:'Exportações',93408:'Importações (−)'},groups=[[90687,90691,90696,90706],[93404,93405,93406,102880,93407,93408]],sub=[90692,90693,90694,90695,90697,90698,90699,90700,90701,90702,90703],fmt=(x,n=1)=>x==null?'—':x.toLocaleString('pt-BR',{minimumFractionDigits:n,maximumFractionDigits:n}),label=i=>dates[i][5]+'T '+dates[i].slice(0,4)
 let side=0,id=90696,m=0,w=4,endIndex=dates.length-1
@@ -89,7 +113,7 @@ $('cycleVar').innerHTML=[90707,...groups.flat(),...sub].filter(c=>dates.every(d=
 $('anchor').innerHTML=dates.map((d,i)=>'<option value="'+i+'">'+label(i)+'</option>').reverse().join('')
 $('anchor').value=dates.length-5
 $('anchor').onchange=$('cycleVar').onchange=extras
-function chart(target,labels,series,stacked=false,base=0){
+function chart(target,labels,series,stacked=false,base=0,unit='%'){
  const el=$(target),W=Math.max(260,el.clientWidth),H=218,N=labels.length
  const values=series.flatMap(s=>s.v.filter(Number.isFinite))
  if(!values.length){el.innerHTML='<p>Sem dados selecionados neste intervalo.</p>';return}
@@ -99,11 +123,11 @@ function chart(target,labels,series,stacked=false,base=0){
   low=Math.floor(Math.min(...sums(Math.min))/10)*10
   high=Math.ceil(Math.max(...sums(Math.max))/10)*10
  }
- const step=Math.max(1,Math.ceil((high-low)/5)),bottom=Math.floor(low/step)*step,top=Math.max(bottom+step,Math.ceil(high/step)*step)
+ const step=target==="ipHistory"?Math.max(.01,Math.ceil((high-low)*20)/100):Math.max(1,Math.ceil((high-low)/5)),bottom=Math.floor(low/step)*step,top=Math.max(bottom+step,Math.ceil(high/step)*step)
  const stride=(W-86)/N,X=j=>48+stride*(j+.5),Y=v=>18+(top-v)*H/(top-bottom)
  let svg='<svg height="268" role="img" aria-label="'+series.map(s=>s.name).join(', ')+'">'
  const textAt=(x,y,t,a='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'" fill="#536d6d" font-size="11">'+t+'</text>'
- for(let v=bottom;v<=top;v+=step)svg+=textAt(35,Y(v)+4,v,'end')+'<path d="M40 '+Y(v)+'H'+(W-14)+'" stroke="#dae5e2"/>'
+ for(let v=bottom;v<=top;v+=step)svg+=textAt(35,Y(v)+4,fmt(v,step<1?2:0),'end')+'<path d="M40 '+Y(v)+'H'+(W-14)+'" stroke="#dae5e2"/>'
  const ticks=Math.min(N-1,Math.max(2,Math.floor(W/106)))
  for(let j=0;j<=ticks;j++){const k=Math.round(j*(N-1)/(ticks||1));svg+=textAt(X(k),257,labels[k])}
  let pos=labels.map(()=>0),neg=pos.slice()
@@ -126,7 +150,7 @@ function chart(target,labels,series,stacked=false,base=0){
  el.innerHTML='<div class=legend>'+series.map(s=>'<span><i style="background:'+s.color+'"></i>'+s.name+'</span>').join('')+'</div>'+svg+'<div class=read></div>'
  const read=j=>{
  el.querySelector('svg').lastElementChild.setAttribute('d','M'+X(j)+' 12V236')
- el.querySelector('.read').textContent=labels[j]+'  ·  '+series.map(s=>s.name+' '+(Number.isFinite(s.v[j])?fmt(s.v[j],2)+(base?'':'%'):'—')).join('   ·   ')
+ el.querySelector('.read').textContent=labels[j]+'  ·  '+series.map(s=>s.name+' '+(Number.isFinite(s.v[j])?fmt(s.v[j],2)+(base?'':unit):'—')).join('   ·   ')
  }
  const graph=el.querySelector('svg')
  graph.onpointermove=graph.onpointerdown=e=>read(Math.min(N-1,Math.max(0,Math.floor((e.clientX-graph.getBoundingClientRect().left-48)/stride))))
@@ -186,6 +210,68 @@ $('plot').onpointerleave=()=>{if($('tip')){$('tip').hidden=true;$('dot').setAttr
 $('windowSize').onchange=e=>{w=+e.target.value;periods();draw()};$('end').onchange=e=>{endIndex=+e.target.value;draw()};$('range').onchange=draw;window.onresize=draw
 $('csv').onclick=()=>{let rows=['Fim;Trimestres;Componente;Peso (%);Variacao real (%);R$ bilhoes'];for(let i=w-1;i<=endIndex;i++)for(let c of Object.keys(names))rows.push([label(i),w,names[c],...[0,1,2].map(k=>value(i,c,k)?.toFixed(4).replace('.',',')??'')].join(';'));let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.join('\n')],{type:'text/csv'}));a.download='PIB-'+w+'T.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 periods();draw();setupMonitors()
+const basket=__BASKET__, monthsIP=Object.keys(basket).sort(), ipLabels=['IPCA','Alimentação e bebidas','Habitação','Artigos de residência','Vestuário','Transportes','Saúde e cuidados pessoais','Despesas pessoais','Educação','Comunicação']
+const examples=['','arroz, carnes e refeições fora de casa','aluguéis, energia e água','móveis e eletrodomésticos','roupas e calçados','gasolina, ônibus e passagens aéreas','medicamentos, planos de saúde e higiene','lazer e serviços pessoais','mensalidades e material escolar','telefonia e internet']
+const monthIP=i=>monthsIP[i].slice(4)+'/'+monthsIP[i].slice(0,4)
+let ipGroup=1
+const ipOptions=monthsIP.map((d,i)=>'<option value="'+i+'">'+monthIP(i)+'</option>')
+$('ipEnd').innerHTML=ipOptions.slice().reverse().join('')
+$('ipStart').innerHTML=ipOptions.join('')
+$('ipStart').value=Math.max(0,monthsIP.length-60)
+function report(e,mode){
+ const begin=mode===1?e:mode===2?e-Number(monthsIP[e].slice(4))+1:e-11
+ const rows=basket[monthsIP[e]].map(x=>({weight:x[0],rate:x[mode],impact:0,factor:1}))
+ let factor=1
+ for(let i=begin;i<=e;i++){
+  const a=basket[monthsIP[i]]
+  a.forEach(([weight,rate],j)=>{
+   rows[j].impact+=weight*rate*factor/100
+   rows[j].factor*=1+rate/100
+  })
+  factor*=1+a[0][1]/100
+ }
+ for(const r of rows)if(r.rate==null)r.rate=(r.factor-1)*100
+ return rows
+}
+function inflation(){
+ const mode=+$('ipMode').value,min=mode===3?11:0
+ for(const opt of $('ipEnd').options)opt.disabled=+opt.value<min
+ const e=Math.max(min,+$('ipEnd').value)
+ $('ipEnd').value=e
+ for(const opt of $('ipStart').options)opt.disabled=+opt.value<min||+opt.value>e
+ const start=Math.max(min,Math.min(e,+$('ipStart').value))
+ $('ipStart').value=start
+ const dataIP=report(e,mode),list=dataIP.slice(1).map((r,i)=>({...r,j:i+1})),rank=list.slice().sort((a,b)=>b.impact-a.impact)
+ const period=['','no mês','no ano','em 12 meses'][mode],stamp=monthIP(e),card=(a,b)=>'<div><small>'+a+'</small><strong>'+b+'</strong></div>'
+ $('ipSummary').innerHTML=card('IPCA '+period+' · '+stamp,fmt(dataIP[0].rate,2)+'%')+card('Maior impacto · '+ipLabels[rank[0].j],fmt(rank[0].impact,2)+' p.p.')+card('Menor impacto · '+ipLabels[rank[8].j],fmt(rank[8].impact,2)+' p.p.')+card('Grupos em alta',list.filter(r=>r.rate>0).length+' de 9')
+ $('ipRows').innerHTML=list.map(r=>'<button class="iprow '+(r.j===ipGroup?'active':'')+'"><span>'+ipLabels[r.j]+'</span><span>'+fmt(r.weight,2)+'</span><span>'+fmt(r.rate,2)+'</span><b>'+fmt(r.impact,2)+'</b></button>').join('')
+ $('ipRows').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{ipGroup=i+1;inflation()})
+ const active=dataIP[ipGroup],name=ipLabels[ipGroup]
+ $('ipDetail').textContent=name+' inclui '+examples[ipGroup]+'. '+(mode===1?fmt(active.weight,2)+'% de peso × '+fmt(active.rate,2)+'% de variação ≈ '+fmt(active.impact,2)+' p.p. no IPCA.':'Peso de '+stamp+'. O impacto acumulado usa o peso de cada mês.')
+ $('ipLegend').textContent='Impactos estimados '+period+' até '+stamp+' em pontos percentuais. As barras à esquerda reduzem o índice.'
+ const scale=Math.max(.01,...list.map(r=>Math.abs(r.impact)))
+ $('ipBars').innerHTML=rank.map(({impact:a,j})=>'<span>'+ipLabels[j]+'</span><div><i style="background:'+(a<0?'#c45b38':'#08776b')+';margin-left:'+(50+Math.min(a,0)*50/scale)+'%;width:'+Math.abs(a)*50/scale+'%"></i></div><b>'+fmt(a,3)+'</b>').join('')
+ const sum=list.reduce((s,r)=>s+r.impact,0)
+ $('ipBalance').textContent='Soma estimada '+fmt(sum,3)+' p.p. · Diferença para o IPCA '+fmt(dataIP[0].rate-sum,3)+' p.p.'
+ const series=Array.from({length:e-start+1},(_,i)=>report(start+i,mode)),labels=series.map((_,i)=>monthIP(start+i)),metric=+$('ipMetric').value
+ $('ipName').textContent=name
+ $('ipPeriod').textContent=(metric===0?'Peso mensal (%)':metric===1?'Variação '+period+' (%)':'Impacto estimado '+period+' (p.p.)')+' · '+labels[0]+' a '+stamp
+ chart('ipHistory',labels,(metric===1?[ipGroup,0]:[ipGroup]).map((j,i)=>({name:ipLabels[j],color:colors[i],v:series.map(r=>r[j][['weight','rate','impact'][metric]])})),false,0,metric===2?' p.p.':'%')
+ chart('ipStack',labels,list.map(({j})=>({name:ipLabels[j],color:colors[j-1],v:series.map(r=>r[j].weight)})),true)
+}
+for(const k of ['ipMode','ipEnd','ipStart','ipMetric'])$(k).onchange=inflation
+function route(){
+ const ip=location.hash==='#inflacao'
+ $('inflacao').hidden=!ip;$('pib').hidden=ip
+ document.title=(ip?'Inflação · IPCA':'PIB brasileiro')+' · Macro Brasil'
+ $('switch').querySelectorAll('a').forEach((a,i)=>a.classList.toggle('current',Boolean(i)===ip))
+ if(ip)inflation();else{draw();window.dispatchEvent(new Event('resize'))}
+ if(['#inflacao','#pib'].includes(location.hash))window.scrollTo(0,0)
+}
+window.addEventListener('hashchange',route)
+window.addEventListener('resize',()=>{if(!$('inflacao').hidden)inflation()})
+route()
 </script></html>
+
 
 
