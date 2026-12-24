@@ -86,7 +86,7 @@ function chart(target,labels,series,stacked=false,base=0){
  }
  const graph=el.querySelector('svg')
  graph.onpointermove=graph.onpointerdown=e=>read(Math.min(N-1,Math.max(0,Math.floor((e.clientX-graph.getBoundingClientRect().left-42)/stride))))
- read(N-1)
+ read(base?series[0].v.filter(Number.isFinite).length-1:N-1)
 }
 function extras(){
  const E=endIndex,start=Math.max(w-1,E-Number($('range').value)+1),idx=Array.from({length:E-start+1},(_,i)=>i+start),codes=groups[side]
@@ -108,7 +108,7 @@ function extras(){
  const variable=$('cycleVar').value,bases=[+$('anchor').value,...['200803','201401','201904'].map(k=>dates.indexOf(k))].filter((b,i,a)=>b>=0&&b<=E&&a.indexOf(b)==i)
  const steps=Array.from({length:13},(_,j)=>j)
  chart('cycles',steps.map(j=>'T+'+j),bases.map((b,i)=>({name:label(b),color:palette[i],v:steps.map(j=>j+b>E?null:100*data[dates[j+b]][584][variable]/data[dates[b]][584][variable])})),false,100)
- chart('macroPlot',idx.map(label),macros.map((name,i)=>({name,color:palette[i],v:idx.map(j=>i===3?value(j,90707,1):data[dates[j]][[13522,432,24369][i]])})).filter((_,i)=>$('macroChecks').querySelectorAll('input')[i].checked))
+ chart('macroPlot',idx.map(label),macros.map((name,i)=>({name,color:palette[i],v:idx.map(j=>i===3?data[dates[j]][6561]?.[90707]:data[dates[j]][[13522,432,24369][i]])})).filter((_,i)=>$('macroChecks').querySelectorAll('input')[i].checked))
 }
 
 function draw(){
