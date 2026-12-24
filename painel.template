@@ -8,6 +8,27 @@
 <div class=grid><article><h2 id=title></h2><p>Selecione uma linha para explorar a série histórica.</p><div id=list></div><p id=hint></p></article>
 <article><div class=row><h2 id=name></h2><select id=range aria-label="Horizonte"><option value=20>5 anos</option><option value=40>10 anos</option><option value=200 selected>Desde 1996</option></select></div>
 <nav id=metric><button>Peso no PIB</button><button>Variação real</button><button>R$ bilhões</button></nav><small id=unit></small><div id=plot></div><div id=change></div><p id=note></p></article></div>
+<style>
+.more{margin:16px 0}.legend{display:flex;flex-wrap:wrap;gap:8px 17px;font-size:12px;margin:12px 0}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:2px}
+.read{min-height:38px;color:#174f49;background:#edf6f3;border-radius:7px;padding:10px;font-size:13px}
+.bars{display:grid;grid-template-columns:36% 1fr 75px;align-items:center;font-size:13px;gap:9px 4px;margin:18px 0}
+.bars div{height:12px;background:linear-gradient(90deg,transparent 49.5%,#adc1bc 49.5% 50.5%,transparent 50.5%)}
+.bars i{display:block;height:100%;border-radius:3px}.bars b{text-align:right}
+.more svg,.grid svg{overflow:visible}article select{max-width:100%}
+</style>
+<article class="more"><div class=row><h2 id=stackTitle></h2><small id= spanDates></small></div>
+<p id=stackDesc></p><div id=stack></div></article>
+<div class=grid>
+<article><h2>Contribuição ao crescimento</h2><p id=conLabel></p><div id=con></div>
+<details><summary>Como estimamos os pontos percentuais</summary><p>Peso nominal no mesmo período do ano anterior × taxa real do componente ÷ 100. Usamos o peso negativo das importações. Os volumes encadeados não são aditivos. O saldo reconcilia as estimativas com o crescimento real publicado e inclui diferenças de ponderação e arredondamento. Na demanda inclui também estoques, sem taxa real individual na tabela 5932.</p></details></article>
+<article><h2>Ciclos econômicos</h2><p>Volume real com ajuste sazonal · base 100 no trimestre de partida. Cada linha acompanha até 12 trimestres depois da base.</p>
+<nav><select id=cycleVar aria-label="Componente dos ciclos"></select><label><small>Base para comparar </small><select id=anchor aria-label="Base para comparar"></select></label></nav>
+<div id=cycles></div><p>Referências fixas antes das quedas de 2008, 2014 e 2020. A linha verde usa a base escolhida. Todas terminam até o período final do painel.</p></article></div>
+<article class=more><div class=row><h2>Inflação, juros e emprego</h2><small>Percentuais · frequência trimestral</small></div>
+<p>IPCA acumulado em 12 meses, meta Selic anual no fim do trimestre e desocupação no trimestre. O PIB real compara o trimestre com o mesmo trimestre do ano anterior.</p>
+<nav id=macroChecks></nav><div id=macroPlot></div>
+<p>Banco Central · SGS <a href="https://api.bcb.gov.br/dados/serie/bcdata.sgs.13522/dados?formato=json">13522</a>, 432 e 24369 · IBGE <a href="https://sidra.ibge.gov.br/tabela/1621">1621</a> e 5932. As linhas começam quando há dados disponíveis.</p></article>
 <footer><details><summary>Como interpretar os dados</summary><p>O peso divide o valor nominal do componente pelo PIB a preços de mercado. Nos quatro trimestres, somamos os valores antes da divisão. Cada ponto termina no trimestre indicado. Para ver anos fechados, escolha o 4º trimestre na visão acumulada. A série trimestral nominal inclui sazonalidade.</p><p>A variação real compara o volume com o mesmo período um ano antes. O IBGE não publica essa taxa para a variação de estoques. Importações entram com sinal negativo nos valores e pesos da demanda. Sua taxa real acompanha o volume importado. As barras indicam a magnitude do peso. Valores em reais são correntes e refletem também mudanças de preços.</p></details>
 <p>IBGE · Contas Nacionais Trimestrais · <a href="https://sidra.ibge.gov.br/tabela/1846">1846 — Valores correntes</a> · <a href="https://sidra.ibge.gov.br/tabela/5932">5932 — Variações reais</a> · Coleta em __DATE__</p></footer></main>
 <script>
@@ -17,7 +38,81 @@ function amount(i,c){let v=0;for(let j=0;j<w;j++)v+=data[dates[i-j]][585][c];ret
 function value(i,c,k){return k==0?100*amount(i,c)/amount(i,90707):k==1?data[dates[i]][w==4?6562:6561]?.[c]:amount(i,c)}
 function periods(){$('end').innerHTML=dates.map((d,i)=>i<w-1?'':'<option value="'+i+'">'+label(i)+'</option>').reverse().join('');endIndex=Math.max(w-1,endIndex);$('end').value=endIndex}
 function buttons(key,n,fn){[...$(key).children].forEach((b,i)=>{b.className=i==n?'on':'';b.onclick=()=>{fn(i);draw()}})}
+const palette=['#08776b','#416fc0','#df8541','#895499','#69a8ac','#ab4342']
+const macros=['IPCA 12 meses','Meta Selic','Desocupação','PIB real']
+$('macroChecks').innerHTML=macros.map((s,i)=>'<label><input type=checkbox checked> '+s+'</label>').join('')
+$('macroChecks').onchange=extras
+$('cycleVar').innerHTML=[90707,...groups.flat(),...sub].filter(c=>dates.every(d=>data[d][584]?.[c]>0)).map(c=>'<option value="'+c+'">'+names[c].replace(' (−)','')+'</option>').join('')
+$('anchor').innerHTML=dates.map((d,i)=>'<option value="'+i+'">'+label(i)+'</option>').reverse().join('')
+$('anchor').value=dates.length-5
+$('anchor').onchange=$('cycleVar').onchange=extras
+function chart(target,labels,series,stacked=false,base=0){
+ const el=$(target),W=Math.max(260,el.clientWidth),H=218,N=labels.length
+ const values=series.flatMap(s=>s.v.filter(Number.isFinite))
+ if(!values.length){el.innerHTML='<p>Sem dados selecionados neste intervalo.</p>';return}
+ let low=Math.min(base,...values),high=Math.max(base,...values)
+ if(stacked){
+  const sums=f=>labels.map((_,j)=>series.reduce((a,s)=>a+f(0,s.v[j]),0))
+  low=Math.floor(Math.min(...sums(Math.min))/10)*10
+  high=Math.ceil(Math.max(...sums(Math.max))/10)*10
+ }
+ const step=Math.max(1,Math.ceil((high-low)/5)),bottom=Math.floor(low/step)*step,top=Math.max(bottom+step,Math.ceil(high/step)*step)
+ const stride=(W-66)/N,X=j=>42+stride*(j+.5),Y=v=>18+(top-v)*H/(top-bottom)
+ let svg='<svg height="268" role="img" aria-label="'+series.map(s=>s.name).join(', ')+'">'
+ const textAt=(x,y,t,a='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'" fill="#536d6d" font-size="11">'+t+'</text>'
+ for(let v=bottom;v<=top;v+=step)svg+=textAt(35,Y(v)+4,v,'end')+'<path d="M40 '+Y(v)+'H'+(W-14)+'" stroke="#dae5e2"/>'
+ const ticks=Math.min(N-1,Math.max(2,Math.floor(W/95)))
+ for(let j=0;j<=ticks;j++){const k=Math.round(j*(N-1)/(ticks||1));svg+=textAt(X(k),257,labels[k])}
+ let pos=labels.map(()=>0),neg=pos.slice()
+ series.forEach(({v,color},i)=>{
+ let path='',prev=false,last=''
+ v.forEach((a,j)=>{
+ if(!Number.isFinite(a)){prev=false;return}
+ if(stacked){
+ const acc=a>=0?pos:neg,y=acc[j];acc[j]+=a
+ svg+='<rect x="'+(X(j)-stride*.48)+'" y="'+Y(Math.max(y,y+a))+'" width="'+stride*.96+'" height="'+Math.abs(Y(y)-Y(y+a))+'" fill="'+color+'"/>'
+ }else{
+ path+=(prev?'L':'M')+X(j)+' '+Y(a);prev=true
+ last='<circle cx="'+X(j)+'" cy="'+Y(a)+'" r="3" fill="'+color+'"/>'
+ }
+ })
+ if(path)svg+='<path d="'+path+'" stroke="'+color+'" stroke-width="2.4" fill="none"/>'+last
+ })
+ svg+='<path d="M40 '+Y(base)+'H'+(W-14)+'" stroke="#173f42" stroke-dasharray="3 4"/><path stroke="#41645d" opacity=".6"/></svg>'
+ el.innerHTML='<div class=legend>'+series.map(s=>'<span><i style="background:'+s.color+'"></i>'+s.name+'</span>').join('')+'</div>'+svg+'<div class=read></div>'
+ const read=j=>{
+ el.querySelector('svg').lastElementChild.setAttribute('d','M'+X(j)+' 12V236')
+ el.querySelector('.read').textContent=labels[j]+'  ·  '+series.map(s=>s.name+' '+(Number.isFinite(s.v[j])?fmt(s.v[j],2)+(base?'':'%'):'—')).join('   ·   ')
+ }
+ const graph=el.querySelector('svg')
+ graph.onpointermove=graph.onpointerdown=e=>read(Math.min(N-1,Math.max(0,Math.floor((e.clientX-graph.getBoundingClientRect().left-42)/stride))))
+ read(N-1)
+}
+function extras(){
+ const E=endIndex,start=Math.max(w-1,E-Number($('range').value)+1),idx=Array.from({length:E-start+1},(_,i)=>i+start),codes=groups[side]
+ $('stackTitle').textContent='Composição histórica da '+(side?'demanda':'oferta')
+ $('spanDates').textContent=label(start)+' – '+label(E)
+ $('stackDesc').textContent='Peso no PIB a preços correntes · '+(w===4?'quatro trimestres móveis':'trimestre isolado')+'. '+(side?'Importações e estoques negativos ficam abaixo de zero. A soma líquida é 100%.':'Cada coluna soma 100%.')+' Passe o cursor ou toque para consultar.'
+ chart('stack',idx.map(label),codes.map((c,i)=>({name:names[c],color:palette[i],v:idx.map(j=>value(j,c,0))})),true)
+ const total=value(E,90707,1)
+ $('conLabel').textContent=(side?'Demanda':'Oferta')+' · '+label(E)+' · '+(w==4?'4 trimestres':'trimestre')+' · estimativas em p.p.'
+ $('con').innerHTML='<p>Sem período anterior comparável.</p>'
+ if(E>=w+3 && Number.isFinite(total)){
+ let rows=codes.filter(c=>c!=102880).map(c=>[names[c],value(E-4,c,0)*value(E,c,1)/100])
+ rows.push([side?'Estoques e diferenças':'Diferenças',total-rows.reduce((a,r)=>a+r[1],0)])
+ let scale=Math.max(.01,...rows.map(r=>Math.abs(r[1])))
+ $('con').innerHTML='<div class=bars>'+rows.map(([s,a])=>'<span>'+s+'</span><div><i style="background:'+(a<0?'#c45b38':'#08776b')+';margin-left:'+(50+Math.min(a,0)*50/scale)+'%;width:'+Math.abs(a)*50/scale+'%"></i></div><b>'+fmt(a,2)+'</b>').join('')+'</div><p>PIB real no período <b>'+fmt(total)+'%</b></p>'
+ }
+ for(const opt of $('anchor').options)opt.disabled=+opt.value>E
+ if(+$('anchor').value>E)$('anchor').value=Math.max(0,E-4)
+ const variable=$('cycleVar').value,bases=[+$('anchor').value,...['200803','201401','201904'].map(k=>dates.indexOf(k))].filter((b,i,a)=>b>=0&&b<=E&&a.indexOf(b)==i)
+ const steps=Array.from({length:13},(_,j)=>j)
+ chart('cycles',steps.map(j=>'T+'+j),bases.map((b,i)=>({name:label(b),color:palette[i],v:steps.map(j=>j+b>E?null:100*data[dates[j+b]][584][variable]/data[dates[b]][584][variable])})),false,100)
+ chart('macroPlot',idx.map(label),macros.map((name,i)=>({name,color:palette[i],v:idx.map(j=>i===3?value(j,90707,1):data[dates[j]][[13522,432,24369][i]])})).filter((_,i)=>$('macroChecks').querySelectorAll('input')[i].checked))
+}
+
 function draw(){
+extras()
 if(id==102880&&m==1)m=0
 buttons('tabs',side,i=>{side=i;id=i?93404:90696});buttons('metric',m,i=>m=i);$('metric').children[1].disabled=id==102880
 let v=(c,k)=>value(endIndex,c,k),rate=c=>v(c,1)==null?'—':fmt(v(c,1))+'%',card=(l,s)=>'<div><small>'+l+'</small><strong>'+s+'</strong></div>'
@@ -28,7 +123,7 @@ $('list').innerHTML='<div class="item head">Componente<span>Peso</span><span>Δ 
 $('list').querySelectorAll('button').forEach(b=>b.onclick=()=>{id=+b.dataset.id;draw()})
 $('hint').textContent=side?'Importações são deduzidas. A variação real mostra o crescimento do volume importado.':'O peso usa o PIB total, incluindo impostos líquidos. Os subsetores já estão nos totais.'
 $('name').textContent=names[id];$('unit').textContent=['Participação no PIB nominal (%)','Volume vs. mesmo período do ano anterior (%)','Valores correntes (R$ bilhões)'][m]
-let points=[];for(let i=Math.max(w-1,endIndex-Number($('range').value)+1);i<=endIndex;i++){let y=value(i,id,m);if(y!=null)points.push([i,y])}
+$('plot').onpointermove=$('plot').onpointerleave=null;let points=[];for(let i=Math.max(w-1,endIndex-Number($('range').value)+1);i<=endIndex;i++){let y=value(i,id,m);if(y!=null)points.push([i,y])}
 $('change').innerHTML='';$('note').textContent=id==102880?'O IBGE não informa variação real para estoques.':m==0?'O peso pode mudar por preços relativos ou por volume.':m==1?'Cada ponto compara períodos de mesma duração, separados por um ano.':'A série nominal inclui o efeito da inflação.'
 if(!points.length){$('plot').onpointermove=null;$('plot').textContent='Sem base de comparação neste período.';return}
 let ys=points.map(p=>p[1]),lo=Math.min(...ys),hi=Math.max(...ys),pad=(hi-lo||1)*.1;lo-=pad;hi+=pad
@@ -48,3 +143,4 @@ $('windowSize').onchange=e=>{w=+e.target.value;periods();draw()};$('end').onchan
 $('csv').onclick=()=>{let rows=['Fim;Trimestres;Componente;Peso (%);Variacao real (%);R$ bilhoes'];for(let i=w-1;i<=endIndex;i++)for(let c of Object.keys(names))rows.push([label(i),w,names[c],...[0,1,2].map(k=>value(i,c,k)?.toFixed(4).replace('.',',')??'')].join(';'));let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.join('\n')],{type:'text/csv'}));a.download='PIB-'+w+'T.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 periods();draw()
 </script></html>
+
