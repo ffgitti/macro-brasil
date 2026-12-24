@@ -36,7 +36,7 @@ def macro(code):
                     values[key]=(day,float(row['valor']))
     assert values,code
     return {k:v[1] for k,v in values.items()}
-codes=[13522,432,24369,24364,10844,11426,11427,4390]
+codes=[13522,432,24369,24364,10844,11426,11427,4390,27863,27864,4449,21379,433]
 with ThreadPoolExecutor(3) as pool:
     raw=dict(zip(codes,pool.map(macro,codes)))
 from urllib.parse import urlencode
@@ -92,8 +92,29 @@ for i,(month,rows) in enumerate(basket.items()):
     assert abs(sum(x[0]*x[1]/100 for x in rows[1:])-rows[0][1])<.02
     assert all(x[2] is not None for x in rows)
 assert len(basket)>=179
+analysis=[]
+for m in basket:
+    month=m[:4]+'-'+m[4:]
+    rates=[]
+    for code in [433,10844,27863,27864,4449,11426,11427]:
+        vals=[raw[code].get(s) for s in months if s<=month][-12:]
+        if not vals or month not in raw[code]:
+            rates.append([None]*3)
+            continue
+        def compounded(n):
+            part=vals[-n:]
+            if len(part)==n and None not in part:
+                return round((math.prod(1+v/100 for v in part)**(12//n)-1)*100,5)
+        rates.append([vals[-1],compounded(12),compounded(3)])
+    diffusion=raw[21379].get(month)
+    assert diffusion is None or 0<=diffusion<=100
+    analysis.append([rates,diffusion])
+assert all(any(a[0][i][1]!=None for a in analysis[-3:]) for i in range(7))
+assert any(a[1]!=None for a in analysis[-3:])
+print(analysis[-1])
 if Path('painel.template').exists():
- Path('PIB.html').write_text(Path('painel.template').read_text().replace('__BASKET__',json.dumps(basket,separators=(',',':'))).replace('__EXTRA__',extra).replace('__DATA__',json.dumps({k:data[k] for k in dates},separators=(',',':'))).replace('__DATE__',datetime.date.today().strftime('%d/%m/%Y')))
+ Path('PIB.html').write_text(Path('painel.template').read_text().replace('__TRENDS__',json.dumps(analysis,separators=(',',':'))).replace('__BASKET__',json.dumps(basket,separators=(',',':'))).replace('__EXTRA__',extra).replace('__DATA__',json.dumps({k:data[k] for k in dates},separators=(',',':'))).replace('__DATE__',datetime.date.today().strftime('%d/%m/%Y')))
+
 
 
 

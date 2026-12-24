@@ -58,9 +58,17 @@
 <div id=ipRows></div><p id=ipDetail></p></article>
 <article><h2>O que puxou a inflação?</h2><p id=ipLegend></p><div id=ipBars class=bars></div><p id=ipBalance></p>
 <details><summary>Como calculamos a contribuição</summary><p>No mês, multiplicamos o peso percentual de cada grupo pela sua variação e dividimos por 100. Para acumular, multiplicamos cada impacto mensal pelo fator de inflação geral já acumulado desde o início da janela e somamos os resultados. A diferença para o índice publicado aparece separadamente. Os dados de origem são arredondados.</p></details></article></div>
-<article><div class=row><h2 id=ipName></h2><nav><label>Desde <select id=ipStart></select></label><select id=ipMetric aria-label="Métrica histórica"><option value=1>Variação de preços</option><option value=0>Peso na cesta</option><option value=2>Contribuição em p.p.</option></select></nav></div><p id=ipPeriod></p><div id=ipHistory></div></article>
-<article class=more><h2>Como a cesta mudou</h2><p>Participação mensal dos nove grupos no IPCA nacional. Cada coluna representa 100% da cesta. O intervalo segue o gráfico acima.</p><div id=ipStack></div></article>
-<footer>IBGE · IPCA Brasil · <a href="https://sidra.ibge.gov.br/tabela/1419">2012 a 2019</a> · <a href="https://sidra.ibge.gov.br/tabela/7060">Desde 2020</a> · Coleta em __DATE__<p>A estrutura da cesta mudou em janeiro de 2020. De janeiro a novembro daquele ano, quando falta a taxa de 12 meses na tabela, o painel compõe as variações mensais publicadas. O resultado é aproximado.</p></footer></div></main>
+<article><div class=row><h2 id=ipName></h2><nav><label>Desde <select id=ipStart></select></label><label>Até <select id=ipUntil aria-label="Fim do histórico do grupo"></select></label><select id=ipMetric aria-label="Métrica histórica"><option value=1>Variação de preços</option><option value=0>Peso na cesta</option><option value=2>Contribuição em p.p.</option></select></nav></div><p id=ipPeriod></p><div id=ipHistory></div></article>
+<article class=more><h2>Como a cesta mudou</h2><p>Selecione um ou mais grupos para comparar seus pesos no IPCA. Os pesos continuam relativos à cesta completa.</p>
+<nav class=period><label>De <select id=mixA aria-label="Início da cesta"></select></label><label>Até <select id=mixB aria-label="Fim da cesta"></select></label><span id=mixShort></span></nav><nav id=mixChoices></nav><p><button id=mixAll>Todos os grupos</button> <button id=mixOne>Somente o grupo em análise</button></p><div id=ipStack></div></article>
+<article class=more id=tendencias><div class=row><h2>Inflação por segmento e núcleos</h2>
+<select id=trendMode aria-label="Medida de inflação"><option value=1>Acumulada em 12 meses</option><option value=0>Variação mensal</option><option value=2>Média móvel de 3 meses anualizada</option></select></div>
+<p>Compare a inflação de serviços, bens industriais, alimentos consumidos em casa e preços administrados com o IPCA. Os núcleos ajudam a identificar movimentos persistentes e se sobrepõem aos segmentos.</p>
+<nav class=period><label>De <select id=trA aria-label="Início dos indicadores"></select></label><label>Até <select id=trB aria-label="Fim dos indicadores"></select></label><span id=trShort></span></nav>
+<nav id=trChoices></nav><div id=trendPlot></div>
+<details><summary>Como ler os núcleos e o ritmo anualizado</summary><p>O núcleo MA retira as variações extremas de cada mês por médias aparadas sem suavização. O EX0 exclui alimentação no domicílio e preços administrados. Não some os núcleos aos segmentos.</p><p>A média móvel geométrica de três meses anualizada mostra o que aconteceria se o ritmo do trimestre se repetisse quatro vezes. Multiplicamos os três fatores mensais, elevamos o produto à quarta potência e subtraímos 1. A medida não tem ajuste sazonal e pode refletir aumentos típicos de certa época do ano.</p></details>
+<hr style="border:0;border-top:1px solid #dae4e1;margin:24px 0"><div class=row><h2>Índice de difusão</h2><b id=spreadLast></b></div><p>Percentual de subitens que subiram no mês, independentemente do peso de cada um. Usa o intervalo acima e permanece mensal. Uma alta em poucos itens de grande peso pode elevar o IPCA mesmo com difusão baixa.</p>
+<div id=spreadPlot></div><p>Fonte · <a href="https://www3.bcb.gov.br/sgspub/">Banco Central, SGS</a> · 433, 10844, 27863, 27864, 4449, 11426, 11427 e 21379. Taxas acumuladas calculadas com as variações mensais arredondadas. Traço indica ausência de dado.</p></article><footer>IBGE · IPCA Brasil · <a href="https://sidra.ibge.gov.br/tabela/1419">2012 a 2019</a> · <a href="https://sidra.ibge.gov.br/tabela/7060">Desde 2020</a> · Coleta em __DATE__<p>A estrutura da cesta mudou em janeiro de 2020. De janeiro a novembro daquele ano, quando falta a taxa de 12 meses na tabela, o painel compõe as variações mensais publicadas. O resultado é aproximado.</p></footer></div></main>
 <script>
 const data=__DATA__,dates=Object.keys(data).sort(),$=id=>document.getElementById(id),names={90687:'Agropecuária',90691:'Indústria',90696:'Serviços',90706:'Impostos líquidos',90707:'PIB total',90705:'Valor adicionado',90692:'Extrativas',90693:'Transformação',90694:'Construção',90695:'Energia, água e resíduos',90697:'Comércio',90698:'Transporte e correio',90699:'Informação e comunicação',90700:'Finanças e seguros',90701:'Outros serviços',90702:'Atividades imobiliárias',90703:'Administração, saúde e educação públicas e seguridade',93404:'Consumo das famílias',93405:'Consumo do governo',93406:'Investimento fixo (FBCF)',102880:'Variação de estoques',93407:'Exportações',93408:'Importações (−)'},groups=[[90687,90691,90696,90706],[93404,93405,93406,102880,93407,93408]],sub=[90692,90693,90694,90695,90697,90698,90699,90700,90701,90702,90703],fmt=(x,n=1)=>x==null?'—':x.toLocaleString('pt-BR',{minimumFractionDigits:n,maximumFractionDigits:n}),label=i=>dates[i][5]+'T '+dates[i].slice(0,4)
 let side=0,id=90696,m=0,w=4,endIndex=dates.length-1
@@ -121,9 +129,9 @@ function chart(target,labels,series,stacked=false,base=0,unit='%'){
  if(stacked){
   const sums=f=>labels.map((_,j)=>series.reduce((a,s)=>a+f(0,s.v[j]),0))
   low=Math.floor(Math.min(...sums(Math.min))/10)*10
-  high=Math.ceil(Math.max(...sums(Math.max))/10)*10
+  high=Math.ceil((Math.max(...sums(Math.max))-.0005)/10)*10
  }
- const step=target==="ipHistory"?Math.max(.01,Math.ceil((high-low)*20)/100):Math.max(1,Math.ceil((high-low)/5)),bottom=Math.floor(low/step)*step,top=Math.max(bottom+step,Math.ceil(high/step)*step)
+ const step=(target==="ipHistory"||target==="trendPlot")?Math.max(.01,Math.ceil((high-low)*20)/100):Math.max(1,Math.ceil((high-low)/5)),bottom=Math.floor(low/step)*step,top=Math.max(bottom+step,Math.ceil(high/step)*step)
  const stride=(W-86)/N,X=j=>48+stride*(j+.5),Y=v=>18+(top-v)*H/(top-bottom)
  let svg='<svg height="268" role="img" aria-label="'+series.map(s=>s.name).join(', ')+'">'
  const textAt=(x,y,t,a='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'" fill="#536d6d" font-size="11">'+t+'</text>'
@@ -216,8 +224,45 @@ const monthIP=i=>monthsIP[i].slice(4)+'/'+monthsIP[i].slice(0,4)
 let ipGroup=1
 const ipOptions=monthsIP.map((d,i)=>'<option value="'+i+'">'+monthIP(i)+'</option>')
 $('ipEnd').innerHTML=ipOptions.slice().reverse().join('')
+$('ipUntil').innerHTML=ipOptions.slice().reverse().join('')
+$('ipUntil').onchange=()=>{$('ipEnd').value=$('ipUntil').value;inflation()}
 $('ipStart').innerHTML=ipOptions.join('')
 $('ipStart').value=Math.max(0,monthsIP.length-60)
+const trends=__TRENDS__
+const trendNames=['IPCA','Serviços','Bens industriais','Alimentação no domicílio','Administrados','Núcleo MA','Núcleo EX0']
+function localFilter(prefix,names,defaults){
+ const a=$(prefix+'A'),b=$(prefix+'B'),choices=$(prefix+'Choices')
+ a.innerHTML=b.innerHTML=ipOptions.join('')
+ b.value=monthsIP.length-1
+ a.value=Math.max(0,+b.value-59)
+ choices.innerHTML=names.map((s,j)=>'<label style="font-size:13px"><input type=checkbox '+(defaults.includes(j)?'checked':'')+'> '+s+'</label>').join('')
+ a.onchange=()=>{if(+a.value>+b.value)b.value=a.value;renderInflationCharts()}
+ b.onchange=()=>{if(+a.value>+b.value)a.value=b.value;renderInflationCharts()}
+ choices.onchange=renderInflationCharts
+ for(const n of [1,3,5,10,0]){
+  const btn=document.createElement('button')
+  btn.textContent=n?n+(n===1?' ano':' anos'):'Tudo'
+  btn.onclick=()=>{b.value=monthsIP.length-1;a.value=n?Math.max(0,monthsIP.length-n*12):0;renderInflationCharts()}
+  $(prefix+'Short').append(btn)
+ }
+ return ()=>({indices:Array.from({length:+b.value-Number(a.value)+1},(_,j)=>+a.value+j),checks:[...choices.querySelectorAll('input')]})
+}
+const mixSettings=localFilter('mix',ipLabels.slice(1),[0,1,2,3,4,5,6,7,8])
+const trSettings=localFilter('tr',trendNames,[0,1,2,3,4])
+$('mixOne').onclick=()=>{mixSettings().checks.forEach((c,i)=>c.checked=i+1===ipGroup);renderInflationCharts()}
+$('mixAll').onclick=()=>{mixSettings().checks.forEach(c=>c.checked=true);renderInflationCharts()}
+$('trendMode').onchange=renderInflationCharts
+function renderInflationCharts(){
+ const mix=mixSettings(),tr=trSettings(),m=+$('trendMode').value
+ chart('ipStack',mix.indices.map(monthIP),ipLabels.slice(1).map((name,j)=>({name,color:colors[j],v:mix.indices.map(i=>basket[monthsIP[i]][j+1][0])})).filter((_,j)=>mix.checks[j].checked),true)
+ const labels=tr.indices.map(monthIP)
+ chart('trendPlot',labels,trendNames.map((name,j)=>({name,color:colors[j],v:tr.indices.map(i=>trends[i][0][j][m])})).filter((_,j)=>tr.checks[j].checked))
+ const v=tr.indices.map(i=>trends[i][1])
+ $('spreadLast').textContent=labels.at(-1)+' · '+fmt(v.at(-1),2)+'%'
+ chart('spreadPlot',labels,[{name:'Subitens em alta',color:colors[1],v}])
+}
+const signedPP=v=>(v>0?'+':'')+fmt(v,3)
+const directionPP=v=>v>0?'↑ Eleva':v<0?'↓ Reduz':'Sem efeito'
 function report(e,mode){
  const begin=mode===1?e:mode===2?e-Number(monthsIP[e].slice(4))+1:e-11
  const rows=basket[monthsIP[e]].map(x=>({weight:x[0],rate:x[mode],impact:0,factor:1}))
@@ -237,27 +282,29 @@ function inflation(){
  const mode=+$('ipMode').value,min=mode===3?11:0
  for(const opt of $('ipEnd').options)opt.disabled=+opt.value<min
  const e=Math.max(min,+$('ipEnd').value)
- $('ipEnd').value=e
+ $('ipEnd').value=$('ipUntil').value=e
+ for(const opt of $('ipUntil').options)opt.disabled=+opt.value<min
  for(const opt of $('ipStart').options)opt.disabled=+opt.value<min||+opt.value>e
  const start=Math.max(min,Math.min(e,+$('ipStart').value))
  $('ipStart').value=start
  const dataIP=report(e,mode),list=dataIP.slice(1).map((r,i)=>({...r,j:i+1})),rank=list.slice().sort((a,b)=>b.impact-a.impact)
  const period=['','no mês','no ano','em 12 meses'][mode],stamp=monthIP(e),card=(a,b)=>'<div><small>'+a+'</small><strong>'+b+'</strong></div>'
- $('ipSummary').innerHTML=card('IPCA '+period+' · '+stamp,fmt(dataIP[0].rate,2)+'%')+card('Maior impacto · '+ipLabels[rank[0].j],fmt(rank[0].impact,2)+' p.p.')+card('Menor impacto · '+ipLabels[rank[8].j],fmt(rank[8].impact,2)+' p.p.')+card('Grupos em alta',list.filter(r=>r.rate>0).length+' de 9')
- $('ipRows').innerHTML=list.map(r=>'<button class="iprow '+(r.j===ipGroup?'active':'')+'"><span>'+ipLabels[r.j]+'</span><span>'+fmt(r.weight,2)+'</span><span>'+fmt(r.rate,2)+'</span><b>'+fmt(r.impact,2)+'</b></button>').join('')
+ $('ipSummary').innerHTML=card('IPCA '+period+' · '+stamp,fmt(dataIP[0].rate,2)+'%')+card('Maior impacto · '+ipLabels[rank[0].j],signedPP(rank[0].impact)+' p.p.')+card('Menor impacto · '+ipLabels[rank[8].j],signedPP(rank[8].impact)+' p.p.')+card('Grupos em alta',list.filter(r=>r.rate>0).length+' de 9')
+ $('ipRows').innerHTML=list.map(r=>'<button class="iprow '+(r.j===ipGroup?'active':'')+'"><span>'+ipLabels[r.j]+'</span><span>'+fmt(r.weight,2)+'</span><span>'+fmt(r.rate,2)+'</span><b>'+signedPP(r.impact)+'</b></button>').join('')
  $('ipRows').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{ipGroup=i+1;inflation()})
  const active=dataIP[ipGroup],name=ipLabels[ipGroup]
- $('ipDetail').textContent=name+' inclui '+examples[ipGroup]+'. '+(mode===1?fmt(active.weight,2)+'% de peso × '+fmt(active.rate,2)+'% de variação ≈ '+fmt(active.impact,2)+' p.p. no IPCA.':'Peso de '+stamp+'. O impacto acumulado usa o peso de cada mês.')
- $('ipLegend').textContent='Impactos estimados '+period+' até '+stamp+' em pontos percentuais. As barras à esquerda reduzem o índice.'
+ $('ipDetail').textContent=name+' inclui '+examples[ipGroup]+'. '+(mode===1?fmt(active.weight,2)+'% de peso × '+fmt(active.rate,2)+'% de variação ≈ '+signedPP(active.impact)+' p.p. no IPCA.':'Peso de '+stamp+'. O impacto acumulado usa o peso de cada mês.')
+ $('ipDetail').textContent+=' '+(active.impact===0?'Sem efeito sobre a taxa.':name+(active.impact>0?' elevou':' reduziu')+' o IPCA em cerca de '+fmt(Math.abs(active.impact),3)+' p.p. no período.')
+ $('ipLegend').textContent='Impactos estimados '+period+' até '+stamp+' em pontos percentuais. Cada ponto percentual (p.p.) é uma parcela da taxa do período. À direita (+), o grupo eleva o IPCA. À esquerda (−), reduz. Para saber se a inflação acelerou, compare a taxa total com a do período anterior.'
  const scale=Math.max(.01,...list.map(r=>Math.abs(r.impact)))
- $('ipBars').innerHTML=rank.map(({impact:a,j})=>'<span>'+ipLabels[j]+'</span><div><i style="background:'+(a<0?'#c45b38':'#08776b')+';margin-left:'+(50+Math.min(a,0)*50/scale)+'%;width:'+Math.abs(a)*50/scale+'%"></i></div><b>'+fmt(a,3)+'</b>').join('')
+ $('ipBars').innerHTML=rank.map(({impact:a,j})=>'<span>'+ipLabels[j]+'<small style="display:block">'+directionPP(a)+'</small></span><div><i style="background:'+(a<0?'#08776b':'#c45b38')+';margin-left:'+(50+Math.min(a,0)*50/scale)+'%;width:'+Math.abs(a)*50/scale+'%"></i></div><b>'+signedPP(a)+'</b>').join('')
  const sum=list.reduce((s,r)=>s+r.impact,0)
  $('ipBalance').textContent='Soma estimada '+fmt(sum,3)+' p.p. · Diferença para o IPCA '+fmt(dataIP[0].rate-sum,3)+' p.p.'
  const series=Array.from({length:e-start+1},(_,i)=>report(start+i,mode)),labels=series.map((_,i)=>monthIP(start+i)),metric=+$('ipMetric').value
  $('ipName').textContent=name
  $('ipPeriod').textContent=(metric===0?'Peso mensal (%)':metric===1?'Variação '+period+' (%)':'Impacto estimado '+period+' (p.p.)')+' · '+labels[0]+' a '+stamp
  chart('ipHistory',labels,(metric===1?[ipGroup,0]:[ipGroup]).map((j,i)=>({name:ipLabels[j],color:colors[i],v:series.map(r=>r[j][['weight','rate','impact'][metric]])})),false,0,metric===2?' p.p.':'%')
- chart('ipStack',labels,list.map(({j})=>({name:ipLabels[j],color:colors[j-1],v:series.map(r=>r[j].weight)})),true)
+ renderInflationCharts()
 }
 for(const k of ['ipMode','ipEnd','ipStart','ipMetric'])$(k).onchange=inflation
 function route(){
@@ -272,6 +319,7 @@ window.addEventListener('hashchange',route)
 window.addEventListener('resize',()=>{if(!$('inflacao').hidden)inflation()})
 route()
 </script></html>
+
 
 
 
