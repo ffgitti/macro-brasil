@@ -58,6 +58,28 @@
 <div id=ipRows></div><p id=ipDetail></p></article>
 <article><h2>O que puxou a inflação?</h2><p id=ipLegend></p><div id=ipBars class=bars></div><p id=ipBalance></p>
 <details><summary>Como calculamos a contribuição</summary><p>No mês, multiplicamos o peso percentual de cada grupo pela sua variação e dividimos por 100. Para acumular, multiplicamos cada impacto mensal pelo fator de inflação geral já acumulado desde o início da janela e somamos os resultados. A diferença para o índice publicado aparece separadamente. Os dados de origem são arredondados.</p></details></article></div>
+<style>
+#pressure .scrollTable{overflow:auto}
+#pressure table{width:100%;border-collapse:separate;border-spacing:0;white-space:nowrap;font-size:13px}
+#pressure th,#pressure td{text-align:right;padding:11px 9px;border-bottom:1px solid #e1eae7}
+#pressure th:first-child{text-align:left;position:sticky;left:0;background:white}
+#pressure thead{color:#526e70;font-size:12px}
+#pressure .ref{background:#f0f4f4}
+#pressure .now{font-weight:700;background:#e7f3ef}
+#pressure .up{color:#9d3b1d;background:#fff1e9}
+#pressure .down{color:#076359;background:#e7f6f0}
+#pressure .delta{font-weight:700}
+#ppIntro{background:#f2f6f5;padding:13px;border-radius:8px;margin:15px 0}
+@media(max-width:650px){#pressure th:first-child{white-space:normal;min-width:118px}#pressure th,#pressure td{padding:9px 5px}}
+</style>
+<article id=pressure class=more>
+<div class=row><h2>O que mudou na pressão sobre o IPCA?</h2>
+<nav><label>Mês analisado <select id=ppEnd></select></label><label>Comparar com <select id=ppBase></select></label><button id=ppPrev>Mês anterior</button></nav></div>
+<p>Contribuições mensais em pontos percentuais (p.p.), mesmo quando o topo mostra o acumulado. A mudança é a contribuição do mês analisado menos a do mês de comparação.</p>
+<div id=ppIntro aria-live=polite></div>
+<div class=scrollTable tabindex=0><table aria-label="Mudança das contribuições mensais em pontos percentuais" id=ppTable></table></div>
+<p id=ppFoot></p>
+<details><summary>Como um grupo pode elevar o IPCA e ainda assim perder força?</summary><p>Se um grupo passa de +0,20 para +0,05 p.p., ele ainda eleva o IPCA, mas a pressão caiu 0,15 p.p. Se passa de −0,20 para −0,05 p.p., ele ainda reduz o IPCA, mas essa redução perdeu força. A mudança é de +0,15 p.p.</p><p>Os pesos também variam. A tabela mede a mudança no impacto de cada grupo sobre a taxa mensal. Diferenças menores que 0,0005 p.p. aparecem como estáveis. Os valores são estimativas com base nas taxas publicadas e arredondadas.</p></details></article>
 <article><div class=row><h2 id=ipName></h2><nav><label>Desde <select id=ipStart></select></label><label>Até <select id=ipUntil aria-label="Fim do histórico do grupo"></select></label><select id=ipMetric aria-label="Métrica histórica"><option value=1>Variação de preços</option><option value=0>Peso na cesta</option><option value=2>Contribuição em p.p.</option></select></nav></div><p id=ipPeriod></p><div id=ipHistory></div></article>
 <article class=more><h2>Como a cesta mudou</h2><p>Selecione um ou mais grupos para comparar seus pesos no IPCA. Os pesos continuam relativos à cesta completa.</p>
 <nav class=period><label>De <select id=mixA aria-label="Início da cesta"></select></label><label>Até <select id=mixB aria-label="Fim da cesta"></select></label><span id=mixShort></span></nav><nav id=mixChoices></nav><p><button id=mixAll>Todos os grupos</button> <button id=mixOne>Somente o grupo em análise</button></p><div id=ipStack></div></article>
@@ -278,6 +300,38 @@ function report(e,mode){
  for(const r of rows)if(r.rate==null)r.rate=(r.factor-1)*100
  return rows
 }
+let ppLag=1
+$('ppEnd').innerHTML=ipOptions.slice().reverse().join('')
+$('ppEnd').onchange=()=>{$('ipEnd').value=$('ppEnd').value;inflation()}
+$('ppBase').onchange=()=>{ppLag=+$('ppEnd').value-Number($('ppBase').value);pressureView(+$('ppEnd').value)}
+$('ppPrev').onclick=()=>{ppLag=1;pressureView(+$('ppEnd').value)}
+function pressureView(e){
+ const base=Math.max(0,e-ppLag)
+ $('ppEnd').value=e
+ for(const opt of $('ppEnd').options)opt.disabled=$('ipMode').value==='3'&&+opt.value<11
+ $('ppBase').innerHTML=ipOptions.slice(0,e).reverse().join('')
+ $('ppBase').value=base
+ $('ppPrev').disabled=$('ppBase').disabled=!e
+ if(!e){
+  $('ppIntro').textContent='O histórico começa neste mês. Selecione um mês posterior para comparar.'
+  $('ppTable').innerHTML=$('ppFoot').textContent=''
+  return
+ }
+ const times=[...new Set([base,...Array.from({length:Math.min(e+1,5)},(_,i)=>e-i)])].sort((a,b)=>a-b)
+ const rows=times.map(i=>report(i,1)),prev=rows[times.indexOf(base)],now=rows.at(-1)
+ const changes=now.map((r,j)=>({j,d:r.impact-prev[j].impact})).slice(1).sort((a,b)=>b.d-a.d)
+ const diff=now[0].rate-prev[0].rate
+ const sign=x=>Math.abs(x)<.0005?'0,000':signedPP(x)
+ const col=i=>i===base?'ref':i===e?'now':''
+ const summary=(r,s)=>Math.abs(r.d)<.0005?'':s+' <b>'+ipLabels[r.j]+'</b> ('+sign(r.d)+' p.p.). '
+ $('ppIntro').innerHTML='IPCA mensal de <b>'+fmt(prev[0].rate,2)+'%</b> em '+monthIP(base)+' para <b>'+fmt(now[0].rate,2)+'%</b> em '+monthIP(e)+' ('+sign(diff)+' p.p.). '+(changes[0].d>0?summary(changes[0],'Maior aumento de pressão em'):'')+(changes.at(-1).d<0?summary(changes.at(-1),'Maior alívio em'):'')
+ $('ppTable').innerHTML='<thead><tr><th>Grupo</th><th>Mudança</th><th>Pressão</th>'+times.map(i=>'<th class="'+col(i)+'">'+monthIP(i)+(i===base?' · base':'')+'</th>').join('')+'</tr></thead><tbody>'+changes.map(({j,d})=>{
+ const c=Math.abs(d)<.0005?'':d>0?'up':'down'
+ return '<tr><th scope="row">'+ipLabels[j]+'</th><td class="delta '+c+'">'+sign(d)+'</td><td class="'+c+'">'+(!c?'Estável':d>0?'↑ Aumentou':'↓ Diminuiu')+'</td>'+rows.map((r,k)=>'<td class="'+col(times[k])+'">'+sign(r[j].impact)+'</td>').join('')+'</tr>'
+ }).join('')+'</tbody>'
+ const sum=changes.reduce((s,r)=>s+r.d,0)
+ $('ppFoot').textContent='Soma das mudanças estimadas '+sign(sum)+' p.p. · Diferença por arredondamento '+sign(diff-sum)+' p.p. · Cálculos feitos antes de arredondar as colunas.'
+}
 function inflation(){
  const mode=+$('ipMode').value,min=mode===3?11:0
  for(const opt of $('ipEnd').options)opt.disabled=+opt.value<min
@@ -287,6 +341,7 @@ function inflation(){
  for(const opt of $('ipStart').options)opt.disabled=+opt.value<min||+opt.value>e
  const start=Math.max(min,Math.min(e,+$('ipStart').value))
  $('ipStart').value=start
+ pressureView(e)
  const dataIP=report(e,mode),list=dataIP.slice(1).map((r,i)=>({...r,j:i+1})),rank=list.slice().sort((a,b)=>b.impact-a.impact)
  const period=['','no mês','no ano','em 12 meses'][mode],stamp=monthIP(e),card=(a,b)=>'<div><small>'+a+'</small><strong>'+b+'</strong></div>'
  $('ipSummary').innerHTML=card('IPCA '+period+' · '+stamp,fmt(dataIP[0].rate,2)+'%')+card('Maior impacto · '+ipLabels[rank[0].j],signedPP(rank[0].impact)+' p.p.')+card('Menor impacto · '+ipLabels[rank[8].j],signedPP(rank[8].impact)+' p.p.')+card('Grupos em alta',list.filter(r=>r.rate>0).length+' de 9')
