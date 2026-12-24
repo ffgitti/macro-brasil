@@ -80,7 +80,29 @@
 <div class=scrollTable tabindex=0><table aria-label="Mudança das contribuições mensais em pontos percentuais" id=ppTable></table></div>
 <p id=ppFoot></p>
 <details><summary>Como um grupo pode elevar o IPCA e ainda assim perder força?</summary><p>Se um grupo passa de +0,20 para +0,05 p.p., ele ainda eleva o IPCA, mas a pressão caiu 0,15 p.p. Se passa de −0,20 para −0,05 p.p., ele ainda reduz o IPCA, mas essa redução perdeu força. A mudança é de +0,15 p.p.</p><p>Os pesos também variam. A tabela mede a mudança no impacto de cada grupo sobre a taxa mensal. Diferenças menores que 0,0005 p.p. aparecem como estáveis. Os valores são estimativas com base nas taxas publicadas e arredondadas.</p></details></article>
-<article><div class=row><h2 id=ipName></h2><nav><label>Desde <select id=ipStart></select></label><label>Até <select id=ipUntil aria-label="Fim do histórico do grupo"></select></label><select id=ipMetric aria-label="Métrica histórica"><option value=1>Variação de preços</option><option value=0>Peso na cesta</option><option value=2>Contribuição em p.p.</option></select></nav></div><p id=ipPeriod></p><div id=ipHistory></div></article>
+<article class=more id=heatIP>
+<style>
+#heatIP .hmScroll{overflow:auto;max-height:74vh}
+#heatIP table{border-spacing:3px;width:100%;font-size:12px;white-space:nowrap}
+#heatIP th{padding:7px;color:#345450;background:white}
+#heatIP thead th{position:sticky;top:0;z-index:2}
+#heatIP th:first-child{position:sticky;left:0;z-index:1;text-align:left;min-width:125px;white-space:normal}
+#heatIP thead th:first-child{z-index:3}
+#heatIP td{padding:0}
+#heatIP td button{border:0;border-radius:5px;width:100%;min-width:63px;font:inherit;font-weight:600;padding:11px 5px}
+#heatIP td button:is(:hover,:focus-visible){outline:2px solid #172f42;outline-offset:0}
+#heatIP .scale{display:flex;align-items:center;gap:7px;font-size:12px;flex-wrap:wrap;margin:14px 0}
+#heatIP .scale i{width:85px;height:12px;border-radius:3px}
+#hmInfo{margin-top:10px;line-height:1.6}
+@media(max-width:600px){#heatIP th:first-child{min-width:93px;max-width:105px;font-size:11px}#heatIP{padding:10px}}
+</style>
+<h2>Mapa de calor · pressão sobre o IPCA</h2>
+<p>Cada célula mostra quanto mudou a contribuição mensal do grupo em relação ao mês anterior, em pontos percentuais. O primeiro mês também usa o mês anterior ao intervalo escolhido.</p>
+<nav class=period><label>De <select id=hmA aria-label="Início do mapa de calor"></select></label><label>Até <select id=hmB aria-label="Fim do mapa de calor"></select></label><span id=hmQuick></span></nav>
+<div class=scale><b>↓ Diminuiu</b><i style="background:linear-gradient(90deg,#116541,#e0f4e6)"></i>Estável<i style="background:linear-gradient(90deg,#ffe5e1,#a51d30)"></i><b>Aumentou ↑</b></div>
+<p>Quanto mais forte a cor, maior a mudança, até ±0,15 p.p. Cinza indica mudança menor que 0,0005 p.p. em módulo. Toque ou passe o cursor para ver as duas contribuições.</p>
+<div class=hmScroll tabindex=0><table aria-label="Mudança mensal de contribuição ao IPCA por grupo em pontos percentuais" id=hmTable></table></div>
+<div class=read id=hmInfo aria-live=polite></div></article><article><div class=row><h2 id=ipName></h2><nav><label>Desde <select id=ipStart></select></label><label>Até <select id=ipUntil aria-label="Fim do histórico do grupo"></select></label><select id=ipMetric aria-label="Métrica histórica"><option value=1>Variação de preços</option><option value=0>Peso na cesta</option><option value=2>Contribuição em p.p.</option></select></nav></div><p id=ipPeriod></p><div id=ipHistory></div></article>
 <article class=more><h2>Como a cesta mudou</h2><p>Selecione um ou mais grupos para comparar seus pesos no IPCA. Os pesos continuam relativos à cesta completa.</p>
 <nav class=period><label>De <select id=mixA aria-label="Início da cesta"></select></label><label>Até <select id=mixB aria-label="Fim da cesta"></select></label><span id=mixShort></span></nav><nav id=mixChoices></nav><p><button id=mixAll>Todos os grupos</button> <button id=mixOne>Somente o grupo em análise</button></p><div id=ipStack></div></article>
 <article class=more id=tendencias><div class=row><h2>Inflação por segmento e núcleos</h2>
@@ -300,6 +322,43 @@ function report(e,mode){
  for(const r of rows)if(r.rate==null)r.rate=(r.factor-1)*100
  return rows
 }
+const hmA=$('hmA'),hmB=$('hmB')
+hmA.innerHTML=hmB.innerHTML=ipOptions.slice(1).join('')
+const hmMonths=monthsIP.map((_,i)=>report(i,1))
+function heat(){
+ const start=+hmA.value,end=+hmB.value
+ const cols=Array.from({length:end-start+1},(_,i)=>start+i)
+ const change=(m,j)=>hmMonths[m][j].impact-hmMonths[m-1][j].impact
+ const display=v=>Math.abs(v)<.0005?'0,000':signedPP(v)
+ const info=(m,j)=>ipLabels[j]+' · '+monthIP(m-1)+' '+display(hmMonths[m-1][j].impact)+' p.p. → '+monthIP(m)+' '+display(hmMonths[m][j].impact)+' p.p. · Mudança '+display(change(m,j))+' p.p.'
+ function cell(m,j){
+  const d=change(m,j),size=Math.abs(d),n=Math.min(3,Math.floor(size/.15*3))
+  const bg=size<.0005?'#eff2f2':(d>0?['#ffe5e1','#f9a59e','#c53a42','#a51d30']:['#e0f4e6','#8bd8af','#22794e','#116541'])[n]
+  return '<td><button data-m="'+m+'" data-j="'+j+'" aria-label="'+info(m,j)+'" style="background:'+bg+';color:'+(n>=2?'white':'#192f31')+'">'+display(d)+'</button></td>'
+ }
+ const t=$('hmTable')
+ t.innerHTML='<thead><tr><th>Grupo · p.p.</th>'+cols.map(m=>'<th scope="col">'+monthIP(m)+'</th>').join('')+'</tr></thead><tbody>'+ipLabels.slice(1).map((name,i)=>'<tr><th scope="row">'+name+'</th>'+cols.map(m=>cell(m,i+1)).join('')+'</tr>').join('')+'</tbody>'
+ t.onpointerover=t.onfocusin=t.onclick=event=>{
+  const b=event.target.dataset
+  if(b.m)$('hmInfo').textContent=info(+b.m,+b.j)
+ }
+ $('hmInfo').textContent=info(end,1)
+ t.parentElement.scrollLeft=t.scrollWidth
+}
+hmA.onchange=()=>{if(+hmA.value>+hmB.value)hmB.value=hmA.value;heat()}
+hmB.onchange=()=>{if(+hmB.value<+hmA.value)hmA.value=hmB.value;heat()}
+function heatRange(n){
+ hmB.value=monthsIP.length-1
+ hmA.value=n?Math.max(1,monthsIP.length-n):1
+ heat()
+}
+for(const n of [6,12,24,60,0]){
+ const b=document.createElement('button')
+ b.textContent=n?n+' meses':'Tudo'
+ b.onclick=()=>heatRange(n)
+ $('hmQuick').append(b)
+}
+heatRange(12)
 let ppLag=1
 $('ppEnd').innerHTML=ipOptions.slice().reverse().join('')
 $('ppEnd').onchange=()=>{$('ipEnd').value=$('ppEnd').value;inflation()}
