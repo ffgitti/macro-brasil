@@ -1,6 +1,16 @@
 <!doctype html><html lang="pt-BR"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>PIB brasileiro · Macro Brasil</title>
 <style>
 *{box-sizing:border-box}body{background:#f2f5f4;color:#163333;margin:0;font:15px system-ui;font-variant-numeric:tabular-nums}main{max-width:1250px;margin:auto;padding:26px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}b.brand{letter-spacing:2px;color:#13675e;font-size:12px}h1{font-size:34px;letter-spacing:-1px;margin:7px 0 15px}h2{font-size:20px;margin:0}small,p,footer{color:#536d6d;font-size:13px;line-height:1.6}button,select{font:inherit;font-size:13px;color:inherit;background:white;cursor:pointer;border:1px solid #cedbd8;padding:9px;border-radius:8px}button:hover,button.on{background:#135e56;color:white}section{background:#103c3b;color:white;border-radius:16px;padding:23px;display:flex;flex-wrap:wrap;gap:22px;margin:10px 0 20px}section div{flex:1;min-width:145px}section small{color:#bddad5}strong{display:block;font-size:26px;margin-top:5px}article{background:white;border:1px solid #dae4e1;border-radius:16px;padding:20px;min-width:0}.grid{display:grid;grid-template-columns:1fr 1.2fr;gap:15px;margin:14px 0}.item{position:relative;display:grid;grid-template-columns:1fr 20% 19%;align-items:center;text-align:left;width:100%;border:0;border-bottom:1px solid #edf1f0;border-radius:5px;padding:13px 6px;font-size:14px}.item span{text-align:right}.item i{position:absolute;bottom:2px;left:6px;background:#2c9486;height:3px;border-radius:4px}.item.active,.item:hover{background:#e3f3ef;color:#12433d}.sub{padding-left:24px;font-size:12px}.head{color:#617878;font-size:12px}.negative{color:#b84424}#plot{position:relative;margin:15px 0}svg{width:100%;display:block;touch-action:pan-y}#tip{position:absolute;background:#103c3b;color:white;padding:8px;font-size:12px;pointer-events:none;border-radius:6px;top:0}a{color:#13675e}summary{cursor:pointer}footer{padding:16px 0}#note{min-height:42px}nav{justify-content:flex-start}#metric{margin:15px 0} @media(max-width:900px){.grid{grid-template-columns:1fr}main,article{padding:13px}strong{font-size:21px}.item{font-size:12px}}
+ 
+.serieKeys{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;justify-content:flex-start}
+.serieKeys .serieKey{position:relative;display:inline-flex;align-items:center;gap:7px;cursor:pointer;border:1px solid #cedbd8;border-radius:18px;padding:7px 11px;font:13px system-ui;background:white;color:#163333;min-height:34px}
+.serieKey input{position:absolute;opacity:0;width:1px;height:1px}
+.serieKey i{display:inline-grid;place-items:center;width:14px;height:14px;border-radius:4px;background:var(--tone);font:700 11px system-ui;color:white}
+.serieKey i:after{content:'✓'}
+.serieKey:has(input:not(:checked)){background:#f6f8f8;color:#596969;border-style:dashed}
+.serieKey:has(input:not(:checked)) i{background:white;border:2px solid var(--tone)}
+.serieKey:has(input:not(:checked)) i:after{content:''}
+.serieKey:hover,.serieKey:focus-within{outline:2px solid var(--tone);outline-offset:1px}
 </style>
 <main><nav id=switch><a href="#pib">Atividade · PIB</a><a href="#inflacao">Inflação · IPCA</a></nav><div id=pib><header><div><b class=brand>◩ &nbsp; MACRO BRASIL &nbsp; / &nbsp; ATIVIDADE</b><h1>PIB brasileiro</h1></div><nav><select id=windowSize aria-label="Agregação"><option value=4>Acumulado em 4 trimestres</option><option value=1>Trimestre isolado</option></select><select id=end aria-label="Período final"></select></nav></header>
 <section id=kpi></section>
@@ -25,7 +35,7 @@
 <article><h2>Ciclos econômicos</h2><p>Volume real com ajuste sazonal · base 100 no trimestre de partida. Cada linha acompanha até 12 trimestres depois da base.</p>
 <nav><select id=cycleVar aria-label="Componente dos ciclos"></select><label><small>Base para comparar </small><select id=anchor aria-label="Base para comparar"></select></label></nav>
 <div id=cycles></div><p>Referências fixas antes das quedas de 2008, 2014 e 2020. A linha verde usa a base escolhida. Todas terminam até o período final do painel.</p></article></div>
-<style>.period{margin:14px 0;font-size:13px}.period button{margin:2px}.period select{max-width:145px}#macroChecks label,#focusChecks label{font-size:14px;padding:4px;cursor:pointer}input{accent-color:#135e56}</style>
+<style>.period{margin:14px 0;font-size:13px}.period button{margin:2px}.period select{max-width:145px}input{accent-color:#135e56}</style>
 <article class=more id=indicadores><div class=row><h2>Inflação, juros, emprego e atividade</h2><select id=freq aria-label="Frequência"><option value="3">Trimestral</option><option value="1">Mensal</option></select></div>
 <nav class=period><label>De <select id="macroFrom" aria-label="Início macro"></select></label><label>Até <select id="macroTo" aria-label="Fim macro"></select></label><span id="macroQuick"></span></nav>
 <nav id=macroChecks></nav><div id=macroPlot></div>
@@ -123,9 +133,14 @@ function buttons(key,n,fn){[...$(key).children].forEach((b,i)=>{b.className=i==n
 const palette=['#08776b','#416fc0','#df8541','#895499','#69a8ac','#ab4342']
 const [monthly,expect]=__EXTRA__
 const colors=palette.concat(['#934072','#687631','#384565'])
+function legendFilters(node,names,tones,enabled){
+ node.className='serieKeys'
+ node.setAttribute('aria-label','Mostrar ou ocultar séries')
+ node.innerHTML=names.map((name,i)=>'<label class="serieKey" style="--tone:'+tones[i]+'" title="Mostrar ou ocultar '+name+'"><input type="checkbox" '+(enabled.includes(i)?'checked':'')+'><i aria-hidden="true"></i>'+name+'</label>').join('')
+}
 function monitor(k,names,keys,values,display,defaults){
  const from=$(k+'From'),to=$(k+'To'),checks=$(k+'Checks'),quick=$(k+'Quick')
- checks.innerHTML=names.map((name,i)=>'<label><input type=checkbox '+(defaults.includes(i)?'checked':'')+'> '+name+'</label>').join('')
+ legendFilters(checks,names,colors,defaults)
  let datesLocal=[]
  function paint(){
   const selected=datesLocal.slice(from.selectedIndex,to.selectedIndex+1)
@@ -166,9 +181,25 @@ $('anchor').innerHTML=dates.map((d,i)=>'<option value="'+i+'">'+label(i)+'</opti
 $('anchor').value=dates.length-5
 $('anchor').onchange=$('cycleVar').onchange=extras
 function chart(target,labels,series,stacked=false,base=0,unit='%'){
- const el=$(target),W=Math.max(260,el.clientWidth),H=218,N=labels.length
+ const container=$(target),W=Math.max(260,container.clientWidth),H=218,N=labels.length
+ const external=['trendPlot','ipStack','macroPlot','focusPlot'].includes(target)
+ let el=container
+ if(!external&&series.length>1){
+  const all=series
+  const key=JSON.stringify(all.map(s=>s.name))
+  if(container.dataset.series!==key){
+   container.dataset.series=key
+   container.innerHTML='<nav></nav><div></div>'
+   legendFilters(container.firstElementChild,all.map(s=>s.name),all.map(s=>s.color),all.map((_,i)=>i))
+  }
+  const controls=container.firstElementChild
+  controls.onchange=()=>chart(target,labels,all,stacked,base,unit)
+  const inputs=controls.querySelectorAll('input')
+  series=all.filter((s,i)=>inputs[i].checked)
+  el=container.lastElementChild
+ }else delete container.dataset.series
  const values=series.flatMap(s=>s.v.filter(Number.isFinite))
- if(!values.length){el.innerHTML='<p>Sem dados selecionados neste intervalo.</p>';return}
+ if(!values.length){el.innerHTML='<p>Selecione uma série na legenda ou ajuste o período para ver dados.</p>';return}
  let low=Math.min(base,...values),high=Math.max(base,...values)
  if(stacked){
   const sums=f=>labels.map((_,j)=>series.reduce((a,s)=>a+f(0,s.v[j]),0))
@@ -199,7 +230,7 @@ function chart(target,labels,series,stacked=false,base=0,unit='%'){
  if(path)svg+='<path d="'+path+'" stroke="'+color+'" stroke-width="2.4" fill="none"/>'+last
  })
  svg+='<path d="M40 '+Y(base)+'H'+(W-14)+'" stroke="#173f42" stroke-dasharray="3 4"/><path stroke="#41645d" opacity=".6"/></svg>'
- el.innerHTML='<div class=legend>'+series.map(s=>'<span><i style="background:'+s.color+'"></i>'+s.name+'</span>').join('')+'</div>'+svg+'<div class=read></div>'
+ el.innerHTML=(!external&&container===el?'<div class=legend><span><i style="background:'+series[0].color+'"></i>'+series[0].name+'</span></div>':'')+svg+'<div class=read></div>'
  const read=j=>{
  el.querySelector('svg').lastElementChild.setAttribute('d','M'+X(j)+' 12V236')
  el.querySelector('.read').textContent=labels[j]+'  ·  '+series.map(s=>s.name+' '+(Number.isFinite(s.v[j])?fmt(s.v[j],2)+(base?'':unit):'—')).join('   ·   ')
@@ -212,7 +243,7 @@ function extras(){
  const E=endIndex,start=Math.max(w-1,E-Number($('range').value)+1),idx=Array.from({length:E-start+1},(_,i)=>i+start),codes=groups[side]
  $('stackTitle').textContent='Composição histórica da '+(side?'demanda':'oferta')
  $('spanDates').textContent=label(start)+' – '+label(E)
- $('stackDesc').textContent='Peso no PIB a preços correntes · '+(w===4?'quatro trimestres móveis':'trimestre isolado')+'. '+(side?'Importações e estoques negativos ficam abaixo de zero. A soma líquida é 100%.':'Cada coluna soma 100%.')+' Passe o cursor ou toque para consultar.'
+ $('stackDesc').textContent='Peso no PIB a preços correntes · '+(w===4?'quatro trimestres móveis':'trimestre isolado')+'. '+(side?'Importações e estoques negativos ficam abaixo de zero. Com todos os componentes, a soma líquida é 100%.':'Com todos os setores, cada coluna soma 100%.')+' Passe o cursor ou toque para consultar.'
  chart('stack',idx.map(label),codes.map((c,i)=>({name:names[c],color:palette[i],v:idx.map(j=>value(j,c,0))})),true)
  const total=value(E,90707,1)
  $('conLabel').textContent=(side?'Demanda':'Oferta')+' · '+label(E)+' · '+(w==4?'4 trimestres':'trimestre')+' · estimativas em p.p.'
@@ -279,7 +310,7 @@ function localFilter(prefix,names,defaults){
  a.innerHTML=b.innerHTML=ipOptions.join('')
  b.value=monthsIP.length-1
  a.value=Math.max(0,+b.value-59)
- choices.innerHTML=names.map((s,j)=>'<label style="font-size:13px"><input type=checkbox '+(defaults.includes(j)?'checked':'')+'> '+s+'</label>').join('')
+ legendFilters(choices,names,colors,defaults)
  a.onchange=()=>{if(+a.value>+b.value)b.value=a.value;renderInflationCharts()}
  b.onchange=()=>{if(+a.value>+b.value)a.value=b.value;renderInflationCharts()}
  choices.onchange=renderInflationCharts
