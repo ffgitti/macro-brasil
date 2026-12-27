@@ -1,4 +1,4 @@
-name: PIB brasileiro
+name: Macro Brasil
 on:
   push:
     branches: [main]
@@ -18,7 +18,11 @@ jobs:
     environment: github-pages
     steps:
       - uses: actions/checkout@v4
-      - name: Consultar e validar SIDRA
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install duckdb==1.4.3
+      - name: Consultar e validar IBGE, BCB e DI1
         run: |
           for delay in 10 30 60; do
             python3 atualizar_pib.py && break

@@ -12,7 +12,7 @@
 .serieKey:has(input:not(:checked)) i:after{content:''}
 .serieKey:hover,.serieKey:focus-within{outline:2px solid var(--tone);outline-offset:1px}
 </style>
-<main><nav id=switch><a href="#pib">Atividade · PIB</a><a href="#inflacao">Inflação · IPCA</a></nav><div id=pib><header><div><b class=brand>◩ &nbsp; MACRO BRASIL &nbsp; / &nbsp; ATIVIDADE</b><h1>PIB brasileiro</h1></div><nav><select id=windowSize aria-label="Agregação"><option value=4>Acumulado em 4 trimestres</option><option value=1>Trimestre isolado</option></select><select id=end aria-label="Período final"></select></nav></header>
+<main><nav id=switch><a href="#pib">Atividade · PIB</a><a href="#inflacao">Inflação · IPCA</a><a href="#juros">Juros e política monetária</a></nav><div id=pib><header><div><b class=brand>◩ &nbsp; MACRO BRASIL &nbsp; / &nbsp; ATIVIDADE</b><h1>PIB brasileiro</h1></div><nav><select id=windowSize aria-label="Agregação"><option value=4>Acumulado em 4 trimestres</option><option value=1>Trimestre isolado</option></select><select id=end aria-label="Período final"></select></nav></header>
 <section id=kpi></section>
 <div class=row><nav id=tabs><button>Oferta</button><button>Demanda</button></nav><button id=csv>↓ Exportar histórico CSV</button></div>
 <div class=grid><article><h2 id=title></h2><p>Selecione uma linha para explorar a série histórica.</p><div id=list></div><p id=hint></p></article>
@@ -122,7 +122,43 @@
 <nav id=trChoices></nav><div id=trendPlot></div>
 <details><summary>Como ler os núcleos e o ritmo anualizado</summary><p>O núcleo MA retira as variações extremas de cada mês por médias aparadas sem suavização. O EX0 exclui alimentação no domicílio e preços administrados. Não some os núcleos aos segmentos.</p><p>A média móvel geométrica de três meses anualizada mostra o que aconteceria se o ritmo do trimestre se repetisse quatro vezes. Multiplicamos os três fatores mensais, elevamos o produto à quarta potência e subtraímos 1. A medida não tem ajuste sazonal e pode refletir aumentos típicos de certa época do ano.</p></details>
 <hr style="border:0;border-top:1px solid #dae4e1;margin:24px 0"><div class=row><h2>Índice de difusão</h2><b id=spreadLast></b></div><p>Percentual de subitens que subiram no mês, independentemente do peso de cada um. Usa o intervalo acima e permanece mensal. Uma alta em poucos itens de grande peso pode elevar o IPCA mesmo com difusão baixa.</p>
-<div id=spreadPlot></div><p>Fonte · <a href="https://www3.bcb.gov.br/sgspub/">Banco Central, SGS</a> · 433, 10844, 27863, 27864, 4449, 11426, 11427 e 21379. Taxas acumuladas calculadas com as variações mensais arredondadas. Traço indica ausência de dado.</p></article><footer>IBGE · IPCA Brasil · <a href="https://sidra.ibge.gov.br/tabela/1419">2012 a 2019</a> · <a href="https://sidra.ibge.gov.br/tabela/7060">Desde 2020</a> · Coleta em __DATE__<p>A estrutura da cesta mudou em janeiro de 2020. De janeiro a novembro daquele ano, quando falta a taxa de 12 meses na tabela, o painel compõe as variações mensais publicadas. O resultado é aproximado.</p></footer></div></main>
+<div id=spreadPlot></div><p>Fonte · <a href="https://www3.bcb.gov.br/sgspub/">Banco Central, SGS</a> · 433, 10844, 27863, 27864, 4449, 11426, 11427 e 21379. Taxas acumuladas calculadas com as variações mensais arredondadas. Traço indica ausência de dado.</p></article><footer>IBGE · IPCA Brasil · <a href="https://sidra.ibge.gov.br/tabela/1419">2012 a 2019</a> · <a href="https://sidra.ibge.gov.br/tabela/7060">Desde 2020</a> · Coleta em __DATE__<p>A estrutura da cesta mudou em janeiro de 2020. De janeiro a novembro daquele ano, quando falta a taxa de 12 meses na tabela, o painel compõe as variações mensais publicadas. O resultado é aproximado.</p></footer></div><div id=juros hidden>
+<style>
+#juros .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(154px,1fr));gap:12px;margin:16px 0}
+#juros label{font-size:13px}#juros .fields input,#juros .fields select{display:block;margin-top:6px;width:100%;border-radius:7px;border:1px solid #bdcfcb;font:inherit;padding:10px;background:white;color:inherit}
+#juros table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
+#juros td,#juros th{text-align:right;padding:9px;border-bottom:1px solid #dae4e1}
+#juros tr>:first-child{text-align:left}
+#juros .scroll{overflow:auto}
+#juros strong{font-size:22px}
+#juros .legend{margin:8px 0}
+</style>
+<b class=brand>MACRO BRASIL &nbsp; / &nbsp; POLÍTICA MONETÁRIA</b>
+<h1>Juros e política monetária</h1><section id=jTop></section>
+<article class=more><h2>Selic, CDI e inflação</h2>
+<p>Taxas anuais no último registro de cada mês e IPCA acumulado em 12 meses. A Selic efetiva e o CDI costumam ficar tão próximos que suas linhas se sobrepõem. Clique na legenda para isolar as séries.</p>
+<nav class=period><label>De <select id=nomFrom aria-label="Início dos juros nominais"></select></label><label>Até <select id=nomTo aria-label="Fim dos juros nominais"></select></label><span id=nomQuick></span></nav><nav id=nomChecks></nav><div id=nomPlot></div></article>
+<article class=more><h2>Juros reais · passado e expectativa</h2>
+<p>O juro ex-post mede o ganho da Selic acima do IPCA nos 12 meses anteriores. O ex-ante estima o juro real nos próximos 12 meses com a curva DI e a mediana do Focus. A distância entre as linhas também reflete a diferença de períodos.</p>
+<nav class=period><label>De <select id=realFrom aria-label="Início dos juros reais"></select></label><label>Até <select id=realTo aria-label="Fim dos juros reais"></select></label><span id=realQuick></span></nav><nav id=realChecks></nav><div id=realPlot></div>
+<p id=realNote></p>
+<details><summary>Como calculamos</summary><p>Dividimos 1 mais a taxa nominal por 1 mais a inflação, em decimais, e subtraímos 1. No ex-post usamos a Selic efetiva acumulada. No ex-ante usamos a taxa DI de 252 dias úteis e o IPCA suavizado do Focus para 12 meses, base 0, da mesma data ou da última pesquisa anterior em até dez dias. O DI contém prêmios de risco. As duas linhas no mesmo mês cobrem janelas diferentes. Traços indicam observações indisponíveis.</p></details></article>
+<article class=more><h2>Curva de juros futuros · DI1</h2>
+<p>Compare prazos equivalentes em duas datas. O eixo mostra os prazos em meses (m) e anos (a), com espaçamento uniforme entre os pontos. A taxa representa o período inteiro até aquele prazo. Ela pode mudar mesmo com a Selic estável.</p>
+<nav class=period><label>Data-base <select id=curveA></select></label><label>Comparar com <select id=curveB></select></label><span id=curveBtns></span></nav>
+<div id=curveGraph></div><div class=scroll id=curveTable></div>
+<details><summary>Contratos, interpolação e pontos-base</summary><p>Usamos taxas e preços de ajuste dos contratos DI1. O prazo em dias úteis é obtido pela relação entre preço e taxa, na base de 252 dias úteis ao ano. Cada mês equivale a 21 dias úteis. Entre contratos, interpolamos o logaritmo do fator acumulado. Sem contratos dos dois lados, o prazo fica sem valor. São taxas estimadas de prazo constante, não cotações de vencimentos específicos. A diferença é a taxa da data-base menos a da comparação. 100 pontos-base equivalem a 1 ponto percentual.</p></details></article>
+<article class=more><h2>Simulador · juros no caixa da empresa</h2>
+<p>Quanto do EBITDA sobra após os juros? Escolha um mês de referência para o CDI e altere as premissas. Os valores da empresa são fictícios e os cálculos ficam no navegador.</p>
+<div class=fields><label>CDI de referência<select id=refCDI></select></label>
+<label>Dívida (R$)<input id=debt type=number min=0 value=8000000></label>
+<label>EBITDA anual (R$)<input id=earn type=number value=2000000></label>
+<label>Spread (% a.a.)<input id=marginJ type=number min=0 step=0.1 value=4></label>
+<label>CDI alternativo (% a.a.)<input id=altJ type=number min=0 step=0.25 value=10></label>
+<label>Horizonte em meses<input type=number id=horizonJ min=1 max=120 value=12></label></div>
+<div id=simOut aria-live=polite></div><div id=simChart></div>
+<p>Saldo devedor constante, juros pagos mensalmente e EBITDA distribuído igualmente pelos meses. Custo anual = (1 + CDI) × (1 + spread) − 1. A taxa mensal equivalente usa a raiz 12ª. O gráfico mostra o saldo acumulado após juros, antes de impostos, amortizações, investimentos e capital de giro. Ambos os cenários mantêm taxas constantes.</p></article>
+<footer>Coleta em __DATE__ · <a href="https://www3.bcb.gov.br/sgspub/">BCB SGS</a> 432, 1178, 4389, 4390 e 13522 · <a href="https://www.bcb.gov.br/publicacoes/focus">Focus</a> · <a href="https://github.com/crdcj/pyield-data">Ajustes da B3 via PYield</a>. O mês em curso pode estar incompleto.</footer></div></main>
 <script>
 const data=__DATA__,dates=Object.keys(data).sort(),$=id=>document.getElementById(id),names={90687:'Agropecuária',90691:'Indústria',90696:'Serviços',90706:'Impostos líquidos',90707:'PIB total',90705:'Valor adicionado',90692:'Extrativas',90693:'Transformação',90694:'Construção',90695:'Energia, água e resíduos',90697:'Comércio',90698:'Transporte e correio',90699:'Informação e comunicação',90700:'Finanças e seguros',90701:'Outros serviços',90702:'Atividades imobiliárias',90703:'Administração, saúde e educação públicas e seguridade',93404:'Consumo das famílias',93405:'Consumo do governo',93406:'Investimento fixo (FBCF)',102880:'Variação de estoques',93407:'Exportações',93408:'Importações (−)'},groups=[[90687,90691,90696,90706],[93404,93405,93406,102880,93407,93408]],sub=[90692,90693,90694,90695,90697,90698,90699,90700,90701,90702,90703],fmt=(x,n=1)=>x==null?'—':x.toLocaleString('pt-BR',{minimumFractionDigits:n,maximumFractionDigits:n}),label=i=>dates[i][5]+'T '+dates[i].slice(0,4)
 let side=0,id=90696,m=0,w=4,endIndex=dates.length-1
@@ -155,9 +191,9 @@ function monitor(k,names,keys,values,display,defaults){
  function init(){
   datesLocal=keys()
   from.innerHTML=to.innerHTML=datesLocal.map(d=>'<option value="'+d+'">'+display(d)+'</option>').join('')
-  preset(k==='macro'?5:1)
+  preset(k==='focus'?1:5)
  }
- for(let n of (k==='macro'?[1,3,5,10,0]:[1,2,0])){
+ for(let n of (k!=='focus'?[1,3,5,10,0]:[1,2,0])){
   const b=document.createElement('button');b.textContent=n?n+(n===1?' ano':' anos'):'Tudo';b.onclick=()=>preset(n);quick.append(b)
  }
  from.onchange=()=>{if(from.value>to.value)to.value=from.value;paint()}
@@ -182,7 +218,7 @@ $('anchor').value=dates.length-5
 $('anchor').onchange=$('cycleVar').onchange=extras
 function chart(target,labels,series,stacked=false,base=0,unit='%'){
  const container=$(target),W=Math.max(260,container.clientWidth),H=218,N=labels.length
- const external=['trendPlot','ipStack','macroPlot','focusPlot'].includes(target)
+ const external=['nomPlot','realPlot','trendPlot','ipStack','macroPlot','focusPlot'].includes(target)
  let el=container
  if(!external&&series.length>1){
   const all=series
@@ -201,12 +237,13 @@ function chart(target,labels,series,stacked=false,base=0,unit='%'){
  const values=series.flatMap(s=>s.v.filter(Number.isFinite))
  if(!values.length){el.innerHTML='<p>Selecione uma série na legenda ou ajuste o período para ver dados.</p>';return}
  let low=Math.min(base,...values),high=Math.max(base,...values)
+ if(target==="curveGraph"){low=Math.min(...values)-.1;high=Math.max(...values)+.1}
  if(stacked){
   const sums=f=>labels.map((_,j)=>series.reduce((a,s)=>a+f(0,s.v[j]),0))
   low=Math.floor(Math.min(...sums(Math.min))/10)*10
   high=Math.ceil((Math.max(...sums(Math.max))-.0005)/10)*10
  }
- const step=(target==="ipHistory"||target==="trendPlot")?Math.max(.01,Math.ceil((high-low)*20)/100):Math.max(1,Math.ceil((high-low)/5)),bottom=Math.floor(low/step)*step,top=Math.max(bottom+step,Math.ceil(high/step)*step)
+ const step=(target==="curveGraph"||target==="ipHistory"||target==="trendPlot")?Math.max(.01,Math.ceil((high-low)*20)/100):Math.max(1,Math.ceil((high-low)/5)),bottom=Math.floor(low/step)*step,top=Math.max(bottom+step,Math.ceil(high/step)*step)
  const stride=(W-86)/N,X=j=>48+stride*(j+.5),Y=v=>18+(top-v)*H/(top-bottom)
  let svg='<svg height="268" role="img" aria-label="'+series.map(s=>s.name).join(', ')+'">'
  const textAt=(x,y,t,a='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'" fill="#536d6d" font-size="11">'+t+'</text>'
@@ -452,13 +489,73 @@ function inflation(){
  renderInflationCharts()
 }
 for(const k of ['ipMode','ipEnd','ipStart','ipMetric'])$(k).onchange=inflation
+const [ratesByMonth,diCurves,termsJ]=__RATES__
+const jDates=Object.keys(ratesByMonth).sort(),trading=Object.keys(diCurves).sort()
+const brDate=d=>d.split('-').reverse().join('/'),pctJ=v=>v==null?'—':fmt(v,2)+'%',cash=v=>'R$ '+fmt(v,0)
+const jOpt=d=>'<option value="'+d+'">'+brDate(d)+'</option>'
+function curveDraw(){
+ const a=$('curveA').value,b=$('curveB').value,terms=termsJ.map(n=>n<12||n%12?n+'m':n/12+'a')
+ const lines=[...new Set([a,b])].map((d,i)=>({name:brDate(d),color:colors[i],v:diCurves[d]}))
+ chart('curveGraph',terms,lines)
+ const row=(name,arr)=>'<tr><th>'+name+'</th>'+arr.map(t=>'<td>'+t+'</td>').join('')+'</tr>'
+ const selected=[1,3,6,12,24,36,60,84,120].map(n=>termsJ.indexOf(n))
+ $('curveTable').innerHTML='<table>'+row('Prazo',selected.map(i=>terms[i]))+lines.map(s=>row(s.name,selected.map(i=>pctJ(s.v[i])))).join('')+row('Diferença (pb)',selected.map(i=>{const x=diCurves[a][i],y=diCurves[b][i];return x==null||y==null?'—':fmt((x-y)*100,1)}))+'</table>'
+}
+function earlier(n){
+ const a=$('curveA').value
+ const d=new Date(a+'T12:00:00Z'),day=d.getUTCDate()
+ d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()-n)
+ d.setUTCDate(Math.min(day,new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate()))
+ const limit=d.toISOString().slice(0,10)
+ $('curveB').value=trading.filter(t=>t<=limit).at(-1)||trading[0]
+ curveDraw()
+}
+function calculateJ(debt,earn,spread,cdi,n){
+ const rate=(1+cdi/100)*(1+spread/100)-1
+ const cost=debt*Math.expm1(Math.log1p(rate)/12)
+ return [cdi,rate*100,cost,cost*n,(earn/12-cost)*n]
+}
+function simulator(){
+ const [debt,earn,spread,alt,n]=['debt','earn','marginJ','altJ','horizonJ'].map(k=>$(k).valueAsNumber)
+ const out=$('simOut')
+ if(![debt,earn,spread,alt,n].every(Number.isFinite)||Math.min(debt,spread,alt)<0||!Number.isInteger(n)||n<1||n>120){
+  out.textContent='Preencha os valores e escolha de 1 a 120 meses inteiros. Somente o EBITDA pode ser negativo.'
+  $('simChart').innerHTML='';delete $('simChart').dataset.series;return
+ }
+ const cases=[ratesByMonth[$('refCDI').value][2],alt].map(r=>calculateJ(debt,earn,spread,r,n))
+ const delta=cases[1][3]-cases[0][3]
+ out.innerHTML='<div class=read>Com o CDI alternativo, a despesa de juros '+(Math.abs(delta)<.005?'fica igual':(delta<0?'cai ':'sobe ')+cash(Math.abs(delta)))+' em '+n+' meses.</div><div class=scroll><table><tr><th>Cenário</th><th>CDI a.a.</th><th>Custo a.a.</th><th>Juros/mês</th><th>Juros no período</th><th>EBITDA menos juros</th></tr>'+cases.map((r,i)=>'<tr><th>'+(i?'Alternativo':'Referência')+'</th>'+r.map((v,k)=>'<td>'+(k<2?pctJ(v):cash(v))+'</td>').join('')+'</tr>').join('')+'</table></div><p>EBITDA menos juros acumulado · R$ mil</p>'
+ const steps=Array.from({length:n+1},(_,j)=>j)
+ chart('simChart',steps.map(j=>'Mês '+j),cases.map((r,i)=>({name:i?'Alternativo':'Referência',color:colors[i],v:steps.map(j=>r[4]*j/n/1000)})),false,0,' mil')
+}
+function ratesInit(){
+ const last=jDates.at(-1),prev=jDates.filter(d=>ratesByMonth[d][4]!=null).at(-1),ex=jDates.filter(d=>ratesByMonth[d][5]!=null).at(-1)
+ const tile=(name,d,i)=>'<div><small>'+name+' · '+brDate(d)+'</small><strong>'+pctJ(ratesByMonth[d][i])+'</strong></div>'
+ $('jTop').innerHTML=tile('Meta Selic',last,0)+tile('CDI',last,2)+tile('Real ex-post',prev,4)+tile('Real ex-ante',ex,5)
+ $('realNote').textContent='Última estimativa ex-ante · DI de um ano '+pctJ(ratesByMonth[ex][6])+' em '+brDate(ratesByMonth[ex][9])+' e IPCA esperado '+pctJ(ratesByMonth[ex][7])+' na pesquisa de '+brDate(ratesByMonth[ex][8])+'.'
+ const nom=monitor('nom',['Meta Selic','Selic efetiva','CDI','IPCA 12 meses'],()=>jDates,(d,i)=>ratesByMonth[d][i],brDate,[0,1,2,3])
+ const real=monitor('real',['Real ex-post','Real ex-ante','DI 1 ano','IPCA esperado'],()=>jDates,(d,i)=>ratesByMonth[d][i+4],brDate,[0,1])
+ $('curveA').innerHTML=$('curveB').innerHTML=trading.slice().reverse().map(jOpt).join('')
+ for(const n of [1,6,12]){
+  const b=document.createElement('button');b.textContent=n===12?'1 ano antes':n===1?'1 mês antes':'6 meses antes';b.onclick=()=>earlier(n);$('curveBtns').append(b)
+ }
+ $('curveA').onchange=$('curveB').onchange=curveDraw;earlier(12)
+ $('refCDI').innerHTML=jDates.filter(d=>ratesByMonth[d][2]!=null).reverse().map(jOpt).join('')
+ for(const id of ['refCDI','debt','earn','marginJ','altJ','horizonJ'])$(id).oninput=simulator
+ simulator()
+ return ()=>{nom();real();curveDraw();simulator()}
+}
+let refreshRates
+window.addEventListener('resize',()=>{if(!$('juros').hidden&&refreshRates)refreshRates()})
+
 function route(){
- const ip=location.hash==='#inflacao'
- $('inflacao').hidden=!ip;$('pib').hidden=ip
- document.title=(ip?'Inflação · IPCA':'PIB brasileiro')+' · Macro Brasil'
- $('switch').querySelectorAll('a').forEach((a,i)=>a.classList.toggle('current',Boolean(i)===ip))
- if(ip)inflation();else{draw();window.dispatchEvent(new Event('resize'))}
- if(['#inflacao','#pib'].includes(location.hash))window.scrollTo(0,0)
+ const ip=location.hash==='#inflacao',jr=location.hash==='#juros'
+ $('juros').hidden=!jr
+ $('inflacao').hidden=!ip;$('pib').hidden=ip||jr
+ document.title=(jr?'Juros e política monetária':ip?'Inflação · IPCA':'PIB brasileiro')+' · Macro Brasil'
+ $('switch').querySelectorAll('a').forEach((a,i)=>a.classList.toggle('current',i===(jr?2:ip?1:0)))
+ if(jr){if(refreshRates)refreshRates();else refreshRates=ratesInit()}else if(ip)inflation();else{draw();window.dispatchEvent(new Event('resize'))}
+ if(['#inflacao','#pib','#juros'].includes(location.hash))window.scrollTo(0,0)
 }
 window.addEventListener('hashchange',route)
 window.addEventListener('resize',()=>{if(!$('inflacao').hidden)inflation()})
