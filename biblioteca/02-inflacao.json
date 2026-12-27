@@ -1,0 +1,63 @@
+[
+  "inflacao",
+  "Inflação e IPCA",
+  "Como distinguir uma alta concentrada de uma pressão persistente?",
+  [
+    [
+      "cesta",
+      "O que entra na cesta do IPCA?",
+      "O IPCA mede a mudança dos preços de uma cesta de bens e serviços consumidos por famílias urbanas com rendimento de 1 a 40 salários mínimos nas áreas pesquisadas pelo IBGE. Os pesos refletem as despesas levantadas pela Pesquisa de Orçamentos Familiares e evoluem com os preços relativos.\n\nSão nove grupos. Alimentação e bebidas inclui refeições fora de casa. Habitação inclui energia elétrica e aluguel. Os demais são artigos de residência, vestuário, transportes, saúde e cuidados pessoais, despesas pessoais, educação e comunicação. Uma família que gasta mais com aluguel pode sentir uma inflação diferente da média."
+    ],
+    [
+      "impacto",
+      "Quanto cada grupo acrescentou ao IPCA?",
+      "A variação mede quanto os preços do grupo mudaram. O impacto mede quantos pontos percentuais dessa mudança entraram na taxa geral.\n\n=Impacto mensal estimado (p.p.) = peso (%) × variação (%) ÷ 100\n\nEm novembro de 2026, alimentação e bebidas tinha peso de 21,70% e subiu 1,70%. O impacto foi de aproximadamente +0,369 p.p. O IPCA inteiro ficou em 0,36% porque outros grupos compensaram parte da alta. Contribuições calculadas com taxas arredondadas podem deixar uma pequena diferença."
+    ],
+    [
+      "pressao",
+      "Uma queda de preços pode acelerar o IPCA?",
+      "Pode, se os preços caírem menos do que antes. Em outubro de 2026, transportes retirou 0,119 p.p. do índice. Em novembro retirou 0,074 p.p. O grupo ainda reduziu o IPCA, mas o alívio diminuiu.\n\n=Mudança de pressão = −0,074 − (−0,119) = +0,045 p.p.\n\nO IPCA passou de 0,14% para 0,36%, uma aceleração de 0,22 p.p. Transportes explica parte dela. A mudança no peso do grupo também afeta a conta."
+    ],
+    [
+      "calor",
+      "Como interpretar as cores do mapa",
+      "Cada coluna compara o mês com o anterior, inclusive na primeira coluna visível. Vermelho indica aumento da contribuição e verde indica diminuição. Cinza marca mudanças próximas de zero. A cor expressa a mudança de pressão, e o sinal da contribuição indica se o grupo elevou ou reduziu a taxa.\n\nCompare fevereiro e março de diferentes anos na linha Educação. Um reajuste escolar pode produzir um pico seguido de alívio mesmo sem redução das mensalidades. Repetições sazonais pedem cuidado antes de concluir que houve mudança de tendência."
+    ],
+    [
+      "acumulado",
+      "Por que não basta somar taxas mensais?",
+      "Uma cesta de R$ 100 que sobe 10% passa a custar R$ 110. Se cair 10% no mês seguinte, termina em R$ 99. As taxas incidem sobre bases diferentes.\n\n=Inflação acumulada = (1 + taxa 1) × (1 + taxa 2) × … − 1\n\nUse taxas decimais. O acumulado no ano começa em janeiro. A janela de 12 meses substitui o mês mais antigo a cada divulgação. O acumulado pode cair mesmo com alta mensal quando sai uma taxa maior. Para os impactos acumulados, o painel pondera cada contribuição mensal pelo fator de inflação geral já acumulado antes daquele mês."
+    ],
+    [
+      "pesos",
+      "Por que a composição muda?",
+      "Se o gasto inicial é R$ 20 em comida e R$ 80 nos demais itens, comida pesa 20%. Se apenas a comida encarece 10%, mantendo as quantidades, passa a pesar R$ 22 em R$ 102, ou 21,57%.\n\nAlterações na estrutura de consumo também entram em revisões da cesta, como em 2020. Ao ocultar grupos no gráfico, os pesos visíveis continuam relativos à cesta completa."
+    ],
+    [
+      "nucleos",
+      "Segmentos, núcleos e velocidade recente",
+      "Alimentação no domicílio é sensível a safras. Bens industriais podem responder ao câmbio. Serviços podem refletir salários e demanda. Administrados incluem tarifas e preços com regras específicas. Essa divisão analítica atravessa os nove grupos do IBGE.\n\nO núcleo MA remove variações extremas por médias aparadas sem suavização. O EX0 exclui alimentação no domicílio e preços administrados. Compare os núcleos com o IPCA sem somá-los. Se os dois recuam enquanto o IPCA sobe, investigue quais itens explicam a divergência.\n\n=Ritmo anualizado = (fator acumulado em três meses)⁴ − 1\n\nUma alta de 1% no trimestre equivale a cerca de 4,06% ao ano se o ritmo se repetir. A medida do painel não tem ajuste sazonal. Um reajuste típico de fevereiro pode elevar o número sem durar o ano todo."
+    ],
+    [
+      "difusao",
+      "Quantos preços estão subindo?",
+      "O índice de difusão mede a proporção de subitens com aumento de preço no mês. Se 60 em 100 subiram, a difusão é 60%, independentemente do tamanho das altas ou dos pesos.\n\nUma alta forte de gasolina pode elevar o IPCA com baixa difusão. Pequenas altas em muitos itens podem dar uma difusão elevada com IPCA modesto. Acompanhe difusão, núcleos e serviços em conjunto para investigar persistência."
+    ]
+  ],
+  "Uma rede de restaurantes enfrenta custos de alimentos em alta, mas tem pouca margem para reajustar o cardápio. O IPCA ajuda a situar o setor. As notas de compra revelam a exposição real da rede.",
+  "Extraia preços unitários de notas fiscais e normalize tamanhos de embalagem. Compare fornecedores e sinalize aumentos fora do histórico para revisão do comprador. Meça economia líquida, erros de conversão e desperdício.",
+  [
+    [
+      "IBGE · Inflação",
+      "https://www.ibge.gov.br/explica/inflacao.php"
+    ],
+    [
+      "IPCA por grupo",
+      "https://sidra.ibge.gov.br/tabela/7060"
+    ],
+    [
+      "BCB · Séries temporais",
+      "https://www3.bcb.gov.br/sgspub/"
+    ]
+  ]
+]

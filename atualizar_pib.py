@@ -163,8 +163,14 @@ for d,curve in curves.items():
 assert any(r[5]!=None for r in list(history.values())[-2:])
 print(len(curves),min(curves),max(curves),curves[max(curves)],list(history.items())[-2:])
 rates=json.dumps([history,curves,tenors],separators=(',',':'),allow_nan=False)
+books=[json.loads(p.read_text()) for p in sorted(Path('biblioteca').glob('[0-9]*.json'))]
+assert len(books)>=3
+slugs=[t[0] for book in books for t in book[3]]
+assert len(slugs)==len(set(slugs))
+import re
+assert set(re.findall(r'<h2[^>]* data-topic="([^"]+)"',Path('painel.template').read_text()))<=set(slugs)
 if Path('painel.template').exists():
- Path('PIB.html').write_text(Path('painel.template').read_text().replace('__TRENDS__',json.dumps(analysis,separators=(',',':'))).replace('__RATES__',rates).replace('__BASKET__',json.dumps(basket,separators=(',',':'))).replace('__EXTRA__',extra).replace('__DATA__',json.dumps({k:data[k] for k in dates},separators=(',',':'))).replace('__DATE__',datetime.date.today().strftime('%d/%m/%Y')))
+ Path('PIB.html').write_text(Path('painel.template').read_text().replace('__BOOKS__',json.dumps(books).replace('<',r'\u003c')).replace('__TRENDS__',json.dumps(analysis,separators=(',',':'))).replace('__RATES__',rates).replace('__BASKET__',json.dumps(basket,separators=(',',':'))).replace('__EXTRA__',extra).replace('__DATA__',json.dumps({k:data[k] for k in dates},separators=(',',':'))).replace('__DATE__',datetime.date.today().strftime('%d/%m/%Y')))
 
 
 

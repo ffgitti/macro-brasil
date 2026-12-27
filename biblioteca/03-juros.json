@@ -1,0 +1,47 @@
+[
+  "juros",
+  "Juros e política monetária",
+  "Por que um financiamento pode encarecer mesmo quando a Selic cai?",
+  [
+    [
+      "selic",
+      "Da decisão do Copom ao custo do crédito",
+      "O Copom define a meta da Selic para perseguir a meta de inflação. O Banco Central administra a liquidez para manter a taxa efetiva próxima da meta. A Selic efetiva reflete operações de um dia com títulos públicos federais. A taxa DI reflete empréstimos de um dia entre instituições financeiras.\n\nO custo do crédito também incorpora risco de inadimplência, despesas operacionais, tributos e margem. Uma empresa com dívida pós-fixada pode sentir uma alta antes de outra que já travou o custo por vários anos.\n\nO efeito sobre a demanda passa por crédito, consumo, investimento, câmbio, preços de ativos e expectativas. Atrasos na renovação de contratos e nas decisões de contratação ajudam a explicar por que alguns efeitos aparecem vários trimestres depois."
+    ],
+    [
+      "reais",
+      "Juros reais, expectativas e taxa neutra",
+      "Com juros nominais de 14% e inflação de 5%, R$ 100 viram R$ 114 enquanto uma cesta passa de R$ 100 para R$ 105. O ganho de poder de compra é 114 ÷ 105 − 1, ou 8,57%.\n\n=Juro real = (1 + juro nominal) ÷ (1 + inflação) − 1\n\nO ex-post usa Selic e IPCA realizados nos 12 meses anteriores. O ex-ante usa DI de 252 dias úteis e expectativa de IPCA para os próximos 12 meses. É uma estimativa que inclui prêmios de mercado. Se o juro nominal cair de 14% para 13% enquanto a inflação esperada cai de 6% para 4%, o juro real sobe de 7,55% para 8,65%.\n\nO juro neutro é uma estimativa da taxa real compatível com atividade no potencial e inflação na meta. Com neutro hipotético de 5% e ex-ante de 8%, o hiato seria +3 p.p., sugerindo restrição. A taxa neutra é incerta e pode mudar ao longo do tempo."
+    ],
+    [
+      "curva",
+      "O que a curva DI antecipa?",
+      "Um contrato DI1 se refere à acumulação da taxa DI até o vencimento. A curva mostra taxas anualizadas ao longo de diferentes prazos. Um ponto de cinco anos resume o período até lá e contém prêmios de risco. Ele não informa diretamente qual será a Selic no quinto ano.\n\nO painel estima prazos constantes a partir dos ajustes dos contratos. Ao comparar duas datas, leia a tabela em pontos-base. Uma passagem de 12,00% para 12,50% representa 50 pontos-base, ou 0,50 p.p.\n\nO Copom pode cortar juros diante de atividade fraca enquanto inflação esperada, risco fiscal ou juros externos pressionam os prazos longos. Observe se a ponta curta caiu enquanto a longa subiu. Uma indústria que busca financiamento de cinco anos pode enfrentar crédito mais caro mesmo depois do corte.\n\nPara um título sem cupons que paga R$ 1.000 em um ano, o preço a 10% é R$ 909,09. A 12%, cai para R$ 892,86. A mudança de preço ilustra a marcação a mercado."
+    ],
+    [
+      "empresa",
+      "Quanto sobra depois de pagar juros?",
+      "Considere uma indústria com dívida de R$ 8 milhões, EBITDA anual de R$ 2 milhões e spread de 4% ao ano. O simulador combina CDI e spread de forma multiplicativa. A conta simplificada da aula inicial somava as taxas. Confira sempre a convenção do contrato.\n\n=Custo anual = (1 + CDI) × (1 + spread) − 1\n\nCom CDI de 13,65%, o custo efetivo anual é 18,196%. Aplicando a taxa mensal equivalente sobre saldo constante, os pagamentos de juros somam cerca de R$ 1,347 milhão em 12 meses. Com CDI de 10%, caem para R$ 1,082 milhão. A diferença é de cerca de R$ 264 mil.\n\nAltere o prazo e o CDI no simulador. O EBITDA menos juros ainda precisa cobrir impostos, investimentos, amortizações e variações de capital de giro. Uma empresa lucrativa pode ter falta de caixa antes de receber dos clientes."
+    ]
+  ],
+  "Uma distribuidora com estoque de 60 dias, recebimento em 45 e pagamento em 30 financia 75 dias de operação. Encurtar esse ciclo em 20 dias, com custos de R$ 1 milhão a cada 30 dias, liberaria cerca de R$ 667 mil sob fluxo uniforme.",
+  "Use IA para extrair indexadores, vencimentos e multas dos contratos, com referência à cláusula original. Valide os dados com o financeiro e deixe os cálculos em fórmulas verificáveis. Compare renegociações pelo custo total, incluindo multas, e meça o erro da previsão de caixa.",
+  [
+    [
+      "BCB · Selic",
+      "https://www.bcb.gov.br/controleinflacao/taxaselic"
+    ],
+    [
+      "BCB · Transmissão",
+      "https://www.bcb.gov.br/controleinflacao/transmissaopoliticamonetaria"
+    ],
+    [
+      "B3 · Futuro DI1",
+      "https://b3.com.br/pt_br/produtos-e-servicos/negociacao/juros/futuro-de-taxa-media-de-depositos-interfinanceiros-de-um-dia.htm"
+    ],
+    [
+      "BCB · Prêmios de risco",
+      "https://cdn-www.bcb.gov.br/content/ri/relatorioinflacao/202212/ri202212b6p.pdf"
+    ]
+  ]
+]

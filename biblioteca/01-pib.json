@@ -1,0 +1,66 @@
+[
+  "pib",
+  "PIB e atividade econômica",
+  "De onde vem o crescimento e quem compra a produção brasileira?",
+  [
+    [
+      "producao",
+      "Quanto vale a produção de um país?",
+      "O PIB mede o valor dos bens e serviços finais produzidos dentro do país em um período. É um fluxo. Uma fábrica estrangeira em Minas Gerais entra no PIB brasileiro. O estoque de máquinas que ela acumulou ao longo de décadas é patrimônio. “Bruto” indica que a depreciação ainda não foi descontada.\n\nImagine que o agricultor venda trigo por R$ 2, o moinho venda farinha por R$ 5 e a padaria venda pão por R$ 10. Sem outros insumos ou impostos, cada etapa acrescentou R$ 2, R$ 3 e R$ 5. Somar todas as vendas daria R$ 17 e contaria parte da produção mais de uma vez.\n\n=Valor adicionado = produção − consumo intermediário\n\nPela oferta, somamos o valor adicionado da agropecuária, da indústria e dos serviços e acrescentamos os impostos líquidos de subsídios sobre produtos. Por isso o peso dos serviços no valor adicionado é maior que seu peso no PIB. Na ótica da renda, essa mesma produção gera remuneração do trabalho, excedente operacional, renda mista e impostos líquidos sobre produção e importações."
+    ],
+    [
+      "volume",
+      "O preço subiu ou o país produziu mais?",
+      "Se uma indústria vende 100 carros a R$ 100 mil e, no ano seguinte, os mesmos 100 carros a R$ 110 mil, a produção nominal passa de R$ 10 milhões para R$ 11 milhões. O volume fica estável. O deflator do PIB acompanha os preços da produção final doméstica, enquanto o IPCA acompanha uma cesta de consumo das famílias.\n\n=Peso no PIB = valor corrente do componente ÷ PIB corrente × 100\n\nNo gráfico, alterne entre reais, peso e variação real. Um setor pode ganhar participação só porque seus preços subiram mais que os demais. Para comparar tamanhos sem tanta influência da época do ano, use quatro trimestres móveis."
+    ],
+    [
+      "demanda",
+      "Como ler a composição pela demanda",
+      "A mesma produção pode ser medida pelo destino dos bens e serviços. Consumo das famílias, investimento, consumo do governo e exportações incluem compras que podem ter vindo do exterior. Deduzimos as importações para manter apenas a produção interna.\n\n=PIB = consumo das famílias + investimento + consumo do governo + exportações − importações\n\nInvestimento inclui formação bruta de capital fixo e variação de estoques. Construir uma fábrica entra nessa conta. Comprar ações da fábrica é uma transação financeira. Uma transferência de renda só aparece no consumo das famílias quando elas gastam o dinheiro em bens e serviços finais.\n\nEscolha Demanda e compare dois fins de ano. Observe se a taxa de investimento mudou junto com o consumo. As barras de importações ficam abaixo de zero por convenção contábil."
+    ],
+    [
+      "contribuicao",
+      "Qual setor mais ajudou o PIB a crescer?",
+      "A taxa mede a velocidade do setor. A contribuição estima o quanto ele adicionou ao crescimento do conjunto. Em uma economia hipotética, serviços com peso de 60% e crescimento de 2% acrescentam cerca de 1,2 ponto percentual. Um setor de 6% que cresce 10% acrescenta 0,6 ponto.\n\n=Contribuição aproximada (p.p.) = peso nominal anterior (%) × crescimento real (%) ÷ 100\n\nO painel usa o mesmo período do ano anterior como base. As séries de volume encadeadas têm ponderações que mudam com o tempo. A soma simples pode deixar uma diferença. Na demanda, o saldo também inclui estoques, sem taxa de volume separada na tabela utilizada."
+    ],
+    [
+      "ciclos",
+      "Como comparar recessões e recuperações",
+      "Comparar o trimestre anterior com ajuste sazonal mostra a direção recente. Comparar com o mesmo trimestre do ano anterior mostra a mudança em um ano. Uma série pode cair no trimestre e ainda estar acima do ano passado.\n\n=Índice do ciclo = 100 × volume ajustado no trimestre ÷ volume ajustado na partida\n\nUm nível de 94 indica queda de 6% desde a partida. Para voltar a 100 é preciso crescer 6,38% sobre 94. Compare o investimento fixo e o consumo das famílias quatro trimestres depois de cada início. Bases diferentes podem mudar a conclusão."
+    ],
+    [
+      "atividade",
+      "Atividade fraca e inflação persistente",
+      "A hipótese de estagflação fica mais plausível quando a atividade permanece fraca e a inflação continua elevada por um período prolongado. Uma quebra de safra pode reduzir produção e elevar preços ao mesmo tempo. O comportamento do emprego, dos núcleos e dos serviços ajuda a avaliar se a pressão se espalhou.\n\nNo monitor, selecione PIB real e IBC-Br. Compare a direção das séries, lembrando que o IBC-Br é mensal e tem metodologia própria. Confira as datas das observações antes de tirar conclusões sobre a defasagem entre elas."
+    ],
+    [
+      "expectativas",
+      "Como ler o Focus sem confundir projeção e resultado",
+      "O Focus resume projeções dos participantes da pesquisa. Uma linha para 2027 mostra como mudou a estimativa para esse ano em cada data de consulta. A mediana não atribui probabilidades aos cenários.\n\nSe a projeção cai de 1,0% para 0,6%, a revisão é de −0,4 p.p. O PIB observado ainda pode crescer. Para testar se as revisões anteciparam uma virada, guarde apenas as informações já divulgadas na data de cada decisão."
+    ]
+  ],
+  "Uma distribuidora precisa definir quanto comprar antes de conhecer as vendas do trimestre. Estoque demais imobiliza caixa. Estoque de menos gera perda de vendas.",
+  "Compare uma previsão por produto baseada nas vendas da mesma época do ano passado com outra que também use pedidos, preços e indicadores disponíveis na data. Meça a redução em reais de estoque parado e margem perdida por falta de mercadoria. Teste em meses futuros antes de automatizar as compras.",
+  [
+    [
+      "IBGE · O que é o PIB",
+      "https://www.ibge.gov.br/explica/pib.php"
+    ],
+    [
+      "Valores correntes",
+      "https://sidra.ibge.gov.br/tabela/1846"
+    ],
+    [
+      "Volume ajustado",
+      "https://sidra.ibge.gov.br/tabela/1621"
+    ],
+    [
+      "Taxas reais",
+      "https://sidra.ibge.gov.br/tabela/5932"
+    ],
+    [
+      "Focus",
+      "https://www.bcb.gov.br/publicacoes/focus"
+    ]
+  ]
+]

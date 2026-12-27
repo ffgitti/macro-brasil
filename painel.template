@@ -12,11 +12,11 @@
 .serieKey:has(input:not(:checked)) i:after{content:''}
 .serieKey:hover,.serieKey:focus-within{outline:2px solid var(--tone);outline-offset:1px}
 </style>
-<main><nav id=switch><a href="#pib">Atividade · PIB</a><a href="#inflacao">Inflação · IPCA</a><a href="#juros">Juros e política monetária</a></nav><div id=pib><header><div><b class=brand>◩ &nbsp; MACRO BRASIL &nbsp; / &nbsp; ATIVIDADE</b><h1>PIB brasileiro</h1></div><nav><select id=windowSize aria-label="Agregação"><option value=4>Acumulado em 4 trimestres</option><option value=1>Trimestre isolado</option></select><select id=end aria-label="Período final"></select></nav></header>
+<main><nav id=switch><a href="#pib">Atividade · PIB</a><a href="#inflacao">Inflação · IPCA</a><a href="#juros">Juros e política monetária</a><a href="#biblioteca">Biblioteca</a></nav><div id=pib><header><div><b class=brand>◩ &nbsp; MACRO BRASIL &nbsp; / &nbsp; ATIVIDADE</b><h1>PIB brasileiro</h1></div><nav><select id=windowSize aria-label="Agregação"><option value=4>Acumulado em 4 trimestres</option><option value=1>Trimestre isolado</option></select><select id=end aria-label="Período final"></select></nav></header>
 <section id=kpi></section>
 <div class=row><nav id=tabs><button>Oferta</button><button>Demanda</button></nav><button id=csv>↓ Exportar histórico CSV</button></div>
-<div class=grid><article><h2 id=title></h2><p>Selecione uma linha para explorar a série histórica.</p><div id=list></div><p id=hint></p></article>
-<article><div class=row><h2 id=name></h2><select id=range aria-label="Horizonte"><option value=20>5 anos</option><option value=40>10 anos</option><option value=200 selected>Desde 1996</option></select></div>
+<div class=grid><article><h2 id=title data-topic="producao"></h2><p>Selecione uma linha para explorar a série histórica.</p><div id=list></div><p id=hint></p></article>
+<article><div class=row><h2 id=name data-topic="volume"></h2><select id=range aria-label="Horizonte"><option value=20>5 anos</option><option value=40>10 anos</option><option value=200 selected>Desde 1996</option></select></div>
 <nav id=metric><button>Peso no PIB</button><button>Variação real</button><button>R$ bilhões</button></nav><small id=unit></small><div id=plot></div><div id=change></div><p id=note></p></article></div>
 <style>
 .more{margin:16px 0}.legend{display:flex;flex-wrap:wrap;gap:8px 17px;font-size:12px;margin:12px 0}
@@ -27,21 +27,21 @@
 .bars i{display:block;height:100%;border-radius:3px}.bars b{text-align:right}
 .more svg,.grid svg{overflow:visible}article select{max-width:100%}
 </style>
-<article class="more"><div class=row><h2 id=stackTitle></h2><small id= spanDates></small></div>
+<article class="more"><div class=row><h2 id=stackTitle data-topic="demanda"></h2><small id= spanDates></small></div>
 <p id=stackDesc></p><div id=stack></div></article>
 <div class=grid>
-<article><h2>Contribuição ao crescimento</h2><p id=conLabel></p><div id=con></div>
+<article><h2 data-topic="contribuicao">Contribuição ao crescimento</h2><p id=conLabel></p><div id=con></div>
 <details><summary>Como estimamos os pontos percentuais</summary><p>Peso nominal no mesmo período do ano anterior × taxa real do componente ÷ 100. Usamos o peso negativo das importações. Os volumes encadeados não são aditivos. O saldo reconcilia as estimativas com o crescimento real publicado e inclui diferenças de ponderação e arredondamento. Na demanda inclui também estoques, sem taxa real individual na tabela 5932.</p></details></article>
-<article><h2>Ciclos econômicos</h2><p>Volume real com ajuste sazonal · base 100 no trimestre de partida. Cada linha acompanha até 12 trimestres depois da base.</p>
+<article><h2 data-topic="ciclos">Ciclos econômicos</h2><p>Volume real com ajuste sazonal · base 100 no trimestre de partida. Cada linha acompanha até 12 trimestres depois da base.</p>
 <nav><select id=cycleVar aria-label="Componente dos ciclos"></select><label><small>Base para comparar </small><select id=anchor aria-label="Base para comparar"></select></label></nav>
 <div id=cycles></div><p>Referências fixas antes das quedas de 2008, 2014 e 2020. A linha verde usa a base escolhida. Todas terminam até o período final do painel.</p></article></div>
 <style>.period{margin:14px 0;font-size:13px}.period button{margin:2px}.period select{max-width:145px}input{accent-color:#135e56}</style>
-<article class=more id=indicadores><div class=row><h2>Inflação, juros, emprego e atividade</h2><select id=freq aria-label="Frequência"><option value="3">Trimestral</option><option value="1">Mensal</option></select></div>
+<article class=more id=indicadores><div class=row><h2 data-topic="atividade">Inflação, juros, emprego e atividade</h2><select id=freq aria-label="Frequência"><option value="3">Trimestral</option><option value="1">Mensal</option></select></div>
 <nav class=period><label>De <select id="macroFrom" aria-label="Início macro"></select></label><label>Até <select id="macroTo" aria-label="Fim macro"></select></label><span id="macroQuick"></span></nav>
 <nav id=macroChecks></nav><div id=macroPlot></div>
 <p>Período independente do PIB acima. A visão trimestral mostra março, junho, setembro e dezembro. “—” indica dado indisponível. Na visão mensal, o PIB aparece apenas nos meses de fechamento do trimestre.</p>
 <details><summary>Conceitos e fontes</summary><p>IPCA, serviços e núcleos em 12 meses. MA usa médias aparadas sem suavização e EX0 exclui alimentação no domicílio e preços monitorados. Juros reais passados = (1 + Selic efetiva acumulada em 12 meses) ÷ (1 + IPCA do período) − 1, com taxas em decimais. A meta Selic é anual, no fim do mês. Desocupação no trimestre móvel.</p><p>IBC-Br com ajuste sazonal contra o mesmo mês do ano anterior. PIB real contra o mesmo trimestre do ano anterior. O histórico termina no último mês do IPCA. <a href="https://www3.bcb.gov.br/sgspub/">BCB SGS</a> · 13522, 432, 24369, 24364, 10844, 11426, 11427 e 4390 · IBGE 5932.</p></details></article>
-<article class=more id=focus><div class=row><h2>Focus · projeções para 2027</h2><small>Medianas do mercado (%)</small></div>
+<article class=more id=focus><div class=row><h2 data-topic="expectativas">Focus · projeções para 2027</h2><small>Medianas do mercado (%)</small></div>
 <p>Selecione as datas da pesquisa para acompanhar as revisões do crescimento anual, da inflação anual e da Selic de fim de ano.</p>
 <nav class=period><label>De <select id="focusFrom" aria-label="Início focus"></select></label><label>Até <select id="focusTo" aria-label="Fim focus"></select></label><span id="focusQuick"></span></nav><nav id=focusChecks></nav><div id=focusPlot></div>
 <p><a href="https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/aplicacao">Banco Central · Expectativas anuais</a> · Base de cálculo 0. Cada ponto é uma data de pesquisa disponível. Projeções sujeitas a revisão.</p></article>
@@ -63,10 +63,10 @@
 <header><div><b class=brand>MACRO BRASIL &nbsp; / &nbsp; PREÇOS</b><h1>Inflação · IPCA</h1></div>
 <nav><label>Mês <select id=ipEnd></select></label><select aria-label="Janela do IPCA" id=ipMode><option value=1>No mês</option><option value=2>No ano</option><option value=3>Em 12 meses</option></select></nav></header>
 <section id=ipSummary></section>
-<div class=grid><article><h2>Composição da cesta</h2><p>O peso representa a parcela do gasto das famílias na cesta do IPCA. Selecione um grupo para ver exemplos e acompanhar seu histórico.</p>
+<div class=grid><article><h2 data-topic="cesta">Composição da cesta</h2><p>O peso representa a parcela do gasto das famílias na cesta do IPCA. Selecione um grupo para ver exemplos e acompanhar seu histórico.</p>
 <div class="iprow iphead"><span>Grupo</span><span>Peso (%)</span><span>Variação (%)</span><span>Impacto (p.p.)</span></div>
 <div id=ipRows></div><p id=ipDetail></p></article>
-<article><h2>O que puxou a inflação?</h2><p id=ipLegend></p><div id=ipBars class=bars></div><p id=ipBalance></p>
+<article><h2 data-topic="impacto">O que puxou a inflação?</h2><p id=ipLegend></p><div id=ipBars class=bars></div><p id=ipBalance></p>
 <details><summary>Como calculamos a contribuição</summary><p>No mês, multiplicamos o peso percentual de cada grupo pela sua variação e dividimos por 100. Para acumular, multiplicamos cada impacto mensal pelo fator de inflação geral já acumulado desde o início da janela e somamos os resultados. A diferença para o índice publicado aparece separadamente. Os dados de origem são arredondados.</p></details></article></div>
 <style>
 #pressure .scrollTable{overflow:auto}
@@ -83,7 +83,7 @@
 @media(max-width:650px){#pressure th:first-child{white-space:normal;min-width:118px}#pressure th,#pressure td{padding:9px 5px}}
 </style>
 <article id=pressure class=more>
-<div class=row><h2>O que mudou na pressão sobre o IPCA?</h2>
+<div class=row><h2 data-topic="pressao">O que mudou na pressão sobre o IPCA?</h2>
 <nav><label>Mês analisado <select id=ppEnd></select></label><label>Comparar com <select id=ppBase></select></label><button id=ppPrev>Mês anterior</button></nav></div>
 <p>Contribuições mensais em pontos percentuais (p.p.), mesmo quando o topo mostra o acumulado. A mudança é a contribuição do mês analisado menos a do mês de comparação.</p>
 <div id=ppIntro aria-live=polite></div>
@@ -106,22 +106,22 @@
 #hmInfo{margin-top:10px;line-height:1.6}
 @media(max-width:600px){#heatIP th:first-child{min-width:93px;max-width:105px;font-size:11px}#heatIP{padding:10px}}
 </style>
-<h2>Mapa de calor · pressão sobre o IPCA</h2>
+<h2 data-topic="calor">Mapa de calor · pressão sobre o IPCA</h2>
 <p>Cada célula mostra quanto mudou a contribuição mensal do grupo em relação ao mês anterior, em pontos percentuais. O primeiro mês também usa o mês anterior ao intervalo escolhido.</p>
 <nav class=period><label>De <select id=hmA aria-label="Início do mapa de calor"></select></label><label>Até <select id=hmB aria-label="Fim do mapa de calor"></select></label><span id=hmQuick></span></nav>
 <div class=scale><b>↓ Diminuiu</b><i style="background:linear-gradient(90deg,#116541,#e0f4e6)"></i>Estável<i style="background:linear-gradient(90deg,#ffe5e1,#a51d30)"></i><b>Aumentou ↑</b></div>
 <p>Quanto mais forte a cor, maior a mudança, até ±0,15 p.p. Cinza indica mudança menor que 0,0005 p.p. em módulo. Toque ou passe o cursor para ver as duas contribuições.</p>
 <div class=hmScroll tabindex=0><table aria-label="Mudança mensal de contribuição ao IPCA por grupo em pontos percentuais" id=hmTable></table></div>
-<div class=read id=hmInfo aria-live=polite></div></article><article><div class=row><h2 id=ipName></h2><nav><label>Desde <select id=ipStart></select></label><label>Até <select id=ipUntil aria-label="Fim do histórico do grupo"></select></label><select id=ipMetric aria-label="Métrica histórica"><option value=1>Variação de preços</option><option value=0>Peso na cesta</option><option value=2>Contribuição em p.p.</option></select></nav></div><p id=ipPeriod></p><div id=ipHistory></div></article>
-<article class=more><h2>Como a cesta mudou</h2><p>Selecione um ou mais grupos para comparar seus pesos no IPCA. Os pesos continuam relativos à cesta completa.</p>
+<div class=read id=hmInfo aria-live=polite></div></article><article><div class=row><h2 id=ipName data-topic="acumulado"></h2><nav><label>Desde <select id=ipStart></select></label><label>Até <select id=ipUntil aria-label="Fim do histórico do grupo"></select></label><select id=ipMetric aria-label="Métrica histórica"><option value=1>Variação de preços</option><option value=0>Peso na cesta</option><option value=2>Contribuição em p.p.</option></select></nav></div><p id=ipPeriod></p><div id=ipHistory></div></article>
+<article class=more><h2 data-topic="pesos">Como a cesta mudou</h2><p>Selecione um ou mais grupos para comparar seus pesos no IPCA. Os pesos continuam relativos à cesta completa.</p>
 <nav class=period><label>De <select id=mixA aria-label="Início da cesta"></select></label><label>Até <select id=mixB aria-label="Fim da cesta"></select></label><span id=mixShort></span></nav><nav id=mixChoices></nav><p><button id=mixAll>Todos os grupos</button> <button id=mixOne>Somente o grupo em análise</button></p><div id=ipStack></div></article>
-<article class=more id=tendencias><div class=row><h2>Inflação por segmento e núcleos</h2>
+<article class=more id=tendencias><div class=row><h2 data-topic="nucleos">Inflação por segmento e núcleos</h2>
 <select id=trendMode aria-label="Medida de inflação"><option value=1>Acumulada em 12 meses</option><option value=0>Variação mensal</option><option value=2>Média móvel de 3 meses anualizada</option></select></div>
 <p>Compare a inflação de serviços, bens industriais, alimentos consumidos em casa e preços administrados com o IPCA. Os núcleos ajudam a identificar movimentos persistentes e se sobrepõem aos segmentos.</p>
 <nav class=period><label>De <select id=trA aria-label="Início dos indicadores"></select></label><label>Até <select id=trB aria-label="Fim dos indicadores"></select></label><span id=trShort></span></nav>
 <nav id=trChoices></nav><div id=trendPlot></div>
 <details><summary>Como ler os núcleos e o ritmo anualizado</summary><p>O núcleo MA retira as variações extremas de cada mês por médias aparadas sem suavização. O EX0 exclui alimentação no domicílio e preços administrados. Não some os núcleos aos segmentos.</p><p>A média móvel geométrica de três meses anualizada mostra o que aconteceria se o ritmo do trimestre se repetisse quatro vezes. Multiplicamos os três fatores mensais, elevamos o produto à quarta potência e subtraímos 1. A medida não tem ajuste sazonal e pode refletir aumentos típicos de certa época do ano.</p></details>
-<hr style="border:0;border-top:1px solid #dae4e1;margin:24px 0"><div class=row><h2>Índice de difusão</h2><b id=spreadLast></b></div><p>Percentual de subitens que subiram no mês, independentemente do peso de cada um. Usa o intervalo acima e permanece mensal. Uma alta em poucos itens de grande peso pode elevar o IPCA mesmo com difusão baixa.</p>
+<hr style="border:0;border-top:1px solid #dae4e1;margin:24px 0"><div class=row><h2 data-topic="difusao">Índice de difusão</h2><b id=spreadLast></b></div><p>Percentual de subitens que subiram no mês, independentemente do peso de cada um. Usa o intervalo acima e permanece mensal. Uma alta em poucos itens de grande peso pode elevar o IPCA mesmo com difusão baixa.</p>
 <div id=spreadPlot></div><p>Fonte · <a href="https://www3.bcb.gov.br/sgspub/">Banco Central, SGS</a> · 433, 10844, 27863, 27864, 4449, 11426, 11427 e 21379. Taxas acumuladas calculadas com as variações mensais arredondadas. Traço indica ausência de dado.</p></article><footer>IBGE · IPCA Brasil · <a href="https://sidra.ibge.gov.br/tabela/1419">2012 a 2019</a> · <a href="https://sidra.ibge.gov.br/tabela/7060">Desde 2020</a> · Coleta em __DATE__<p>A estrutura da cesta mudou em janeiro de 2020. De janeiro a novembro daquele ano, quando falta a taxa de 12 meses na tabela, o painel compõe as variações mensais publicadas. O resultado é aproximado.</p></footer></div><div id=juros hidden>
 <style>
 #juros .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(154px,1fr));gap:12px;margin:16px 0}
@@ -135,20 +135,20 @@
 </style>
 <b class=brand>MACRO BRASIL &nbsp; / &nbsp; POLÍTICA MONETÁRIA</b>
 <h1>Juros e política monetária</h1><section id=jTop></section>
-<article class=more><h2>Selic, CDI e inflação</h2>
+<article class=more><h2 data-topic="selic">Selic, CDI e inflação</h2>
 <p>Taxas anuais no último registro de cada mês e IPCA acumulado em 12 meses. A Selic efetiva e o CDI costumam ficar tão próximos que suas linhas se sobrepõem. Clique na legenda para isolar as séries.</p>
 <nav class=period><label>De <select id=nomFrom aria-label="Início dos juros nominais"></select></label><label>Até <select id=nomTo aria-label="Fim dos juros nominais"></select></label><span id=nomQuick></span></nav><nav id=nomChecks></nav><div id=nomPlot></div></article>
-<article class=more><h2>Juros reais · passado e expectativa</h2>
+<article class=more><h2 data-topic="reais">Juros reais · passado e expectativa</h2>
 <p>O juro ex-post mede o ganho da Selic acima do IPCA nos 12 meses anteriores. O ex-ante estima o juro real nos próximos 12 meses com a curva DI e a mediana do Focus. A distância entre as linhas também reflete a diferença de períodos.</p>
 <nav class=period><label>De <select id=realFrom aria-label="Início dos juros reais"></select></label><label>Até <select id=realTo aria-label="Fim dos juros reais"></select></label><span id=realQuick></span></nav><nav id=realChecks></nav><div id=realPlot></div>
 <p id=realNote></p>
 <details><summary>Como calculamos</summary><p>Dividimos 1 mais a taxa nominal por 1 mais a inflação, em decimais, e subtraímos 1. No ex-post usamos a Selic efetiva acumulada. No ex-ante usamos a taxa DI de 252 dias úteis e o IPCA suavizado do Focus para 12 meses, base 0, da mesma data ou da última pesquisa anterior em até dez dias. O DI contém prêmios de risco. As duas linhas no mesmo mês cobrem janelas diferentes. Traços indicam observações indisponíveis.</p></details></article>
-<article class=more><h2>Curva de juros futuros · DI1</h2>
+<article class=more><h2 data-topic="curva">Curva de juros futuros · DI1</h2>
 <p>Compare prazos equivalentes em duas datas. O eixo mostra os prazos em meses (m) e anos (a), com espaçamento uniforme entre os pontos. A taxa representa o período inteiro até aquele prazo. Ela pode mudar mesmo com a Selic estável.</p>
 <nav class=period><label>Data-base <select id=curveA></select></label><label>Comparar com <select id=curveB></select></label><span id=curveBtns></span></nav>
 <div id=curveGraph></div><div class=scroll id=curveTable></div>
 <details><summary>Contratos, interpolação e pontos-base</summary><p>Usamos taxas e preços de ajuste dos contratos DI1. O prazo em dias úteis é obtido pela relação entre preço e taxa, na base de 252 dias úteis ao ano. Cada mês equivale a 21 dias úteis. Entre contratos, interpolamos o logaritmo do fator acumulado. Sem contratos dos dois lados, o prazo fica sem valor. São taxas estimadas de prazo constante, não cotações de vencimentos específicos. A diferença é a taxa da data-base menos a da comparação. 100 pontos-base equivalem a 1 ponto percentual.</p></details></article>
-<article class=more><h2>Simulador · juros no caixa da empresa</h2>
+<article class=more><h2 data-topic="empresa">Simulador · juros no caixa da empresa</h2>
 <p>Quanto do EBITDA sobra após os juros? Escolha um mês de referência para o CDI e altere as premissas. Os valores da empresa são fictícios e os cálculos ficam no navegador.</p>
 <div class=fields><label>CDI de referência<select id=refCDI></select></label>
 <label>Dívida (R$)<input id=debt type=number min=0 value=8000000></label>
@@ -158,7 +158,23 @@
 <label>Horizonte em meses<input type=number id=horizonJ min=1 max=120 value=12></label></div>
 <div id=simOut aria-live=polite></div><div id=simChart></div>
 <p>Saldo devedor constante, juros pagos mensalmente e EBITDA distribuído igualmente pelos meses. Custo anual = (1 + CDI) × (1 + spread) − 1. A taxa mensal equivalente usa a raiz 12ª. O gráfico mostra o saldo acumulado após juros, antes de impostos, amortizações, investimentos e capital de giro. Ambos os cenários mantêm taxas constantes.</p></article>
-<footer>Coleta em __DATE__ · <a href="https://www3.bcb.gov.br/sgspub/">BCB SGS</a> 432, 1178, 4389, 4390 e 13522 · <a href="https://www.bcb.gov.br/publicacoes/focus">Focus</a> · <a href="https://github.com/crdcj/pyield-data">Ajustes da B3 via PYield</a>. O mês em curso pode estar incompleto.</footer></div></main>
+<footer>Coleta em __DATE__ · <a href="https://www3.bcb.gov.br/sgspub/">BCB SGS</a> 432, 1178, 4389, 4390 e 13522 · <a href="https://www.bcb.gov.br/publicacoes/focus">Focus</a> · <a href="https://github.com/crdcj/pyield-data">Ajustes da B3 via PYield</a>. O mês em curso pode estar incompleto.</footer></div><style>
+.guide{display:inline-block;font-size:12px;font-weight:600;margin:7px 0;padding:5px 9px;border-radius:6px;background:#ecf5f1;text-decoration:none}
+.guide:hover,#library a:hover{text-decoration:underline}
+[data-topic],.study{scroll-margin-top:20px}
+#library{max-width:920px;margin:auto}
+#library .shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:14px;margin-bottom:20px}
+#library .book{display:block;background:#fff;border:1px solid #d1e0dd;border-radius:15px;padding:20px;text-decoration:none}
+#library .book.chosen{border:2px solid #14766a;padding:19px}
+#library .book b{display:block;margin:10px 0;font-size:19px}
+#library article{padding:clamp(18px,4vw,48px)}
+#library p{font-size:16px;color:#304e49;line-height:1.7}
+#library h2{font-size:26px}
+#library h3{font-size:21px;margin:0}
+#library .study{border-top:1px solid #deebe8;margin-top:26px;padding-top:26px}
+#library .formula{background:#eaf5f0;color:#0c5146;padding:16px;border-radius:9px;font-weight:600}
+#library .contents{display:grid;gap:9px;margin-top:20px}
+</style><div id=library hidden><b class=brand>MACRO BRASIL &nbsp; / &nbsp; ESTUDOS</b><h1>Biblioteca</h1><div id=shelf class=shelf></div><div id=reading></div></div></main>
 <script>
 const data=__DATA__,dates=Object.keys(data).sort(),$=id=>document.getElementById(id),names={90687:'Agropecuária',90691:'Indústria',90696:'Serviços',90706:'Impostos líquidos',90707:'PIB total',90705:'Valor adicionado',90692:'Extrativas',90693:'Transformação',90694:'Construção',90695:'Energia, água e resíduos',90697:'Comércio',90698:'Transporte e correio',90699:'Informação e comunicação',90700:'Finanças e seguros',90701:'Outros serviços',90702:'Atividades imobiliárias',90703:'Administração, saúde e educação públicas e seguridade',93404:'Consumo das famílias',93405:'Consumo do governo',93406:'Investimento fixo (FBCF)',102880:'Variação de estoques',93407:'Exportações',93408:'Importações (−)'},groups=[[90687,90691,90696,90706],[93404,93405,93406,102880,93407,93408]],sub=[90692,90693,90694,90695,90697,90698,90699,90700,90701,90702,90703],fmt=(x,n=1)=>x==null?'—':x.toLocaleString('pt-BR',{minimumFractionDigits:n,maximumFractionDigits:n}),label=i=>dates[i][5]+'T '+dates[i].slice(0,4)
 let side=0,id=90696,m=0,w=4,endIndex=dates.length-1
@@ -548,14 +564,39 @@ function ratesInit(){
 let refreshRates
 window.addEventListener('resize',()=>{if(!$('juros').hidden&&refreshRates)refreshRates()})
 
+const books=__BOOKS__
+const guides=new Map()
+for(const heading of document.querySelectorAll('[data-topic]')){
+ const slug=heading.dataset.topic
+ guides.set(slug,heading)
+ const link=document.createElement('a')
+ link.href='#aula-'+slug;link.className='guide';link.textContent='Entenda este indicador →'
+ const place=heading.parentElement.classList.contains('row')?heading.parentElement:heading
+ place.after(link)
+}
+function libraryView(selected){
+ $('shelf').innerHTML=books.map(([k,title,lead,topics],i)=>'<a class="book '+(selected===k?'chosen':'')+'" href="#livro-'+k+'"><small>AULA '+String(i+1).padStart(2,'0')+' · '+topics.length+' tópicos</small><b>'+title+'</b>'+lead+'</a>').join('')
+ const book=books.find(b=>b[0]===selected)
+ $('reading').innerHTML=''
+ if(!book)return
+ const [k,title,lead,topics,problem,ai,refs]=book
+ const body=topics.map(([id,name,content])=>'<div class=study id="aula-'+id+'"><h3>'+name+'</h3>'+content.split('\n\n').map(t=>t.startsWith('=')?'<p class=formula>'+t.slice(1)+'</p>':'<p>'+t+'</p>').join('')+(guides.has(id)?'<a class=guide href="#grafico-'+id+'">Explorar no painel →</a>':'')+' <a class=guide href="#livro-'+k+'">Sumário ↑</a></div>').join('')
+ $('reading').innerHTML='<article id="livro-'+k+'"><h2>'+title+'</h2><p>'+lead+'</p><div class=contents>'+topics.map(([id,name],i)=>'<a href="#aula-'+id+'">'+(i+1)+'. '+name+'</a>').join('')+'<a href="#caso-'+k+'">Economia real, IA e fontes</a></div>'+body+'<div class=study id="caso-'+k+'"><h3>Aplicação na economia real</h3><p>'+problem+'</p><h3>Experimento com IA</h3><p>'+ai+'</p><h3>Fontes e leituras</h3><p>'+refs.map(([name,url])=>'<a target="_blank" rel="noopener" href="'+url+'">'+name+'</a>').join(' · ')+'</p><a href="#biblioteca">← Todas as aulas</a></div></article>'
+}
 function route(){
- const ip=location.hash==='#inflacao',jr=location.hash==='#juros'
- $('juros').hidden=!jr
- $('inflacao').hidden=!ip;$('pib').hidden=ip||jr
- document.title=(jr?'Juros e política monetária':ip?'Inflação · IPCA':'PIB brasileiro')+' · Macro Brasil'
- $('switch').querySelectorAll('a').forEach((a,i)=>a.classList.toggle('current',i===(jr?2:ip?1:0)))
- if(jr){if(refreshRates)refreshRates();else refreshRates=ratesInit()}else if(ip)inflation();else{draw();window.dispatchEvent(new Event('resize'))}
- if(['#inflacao','#pib','#juros'].includes(location.hash))window.scrollTo(0,0)
+ const hash=location.hash.slice(1),slug=hash.split('-').slice(1).join('-')
+ const graph=hash.startsWith('grafico-')?guides.get(slug):null
+ const book=books.find(b=>hash==='livro-'+b[0]||hash==='caso-'+b[0]||b[3].some(([id])=>hash==='aula-'+id))
+ const lib=!!book||hash==='biblioteca'
+ const ip=graph?!!graph.closest('#inflacao'):hash==='inflacao',jr=graph?!!graph.closest('#juros'):hash==='juros'
+ $('library').hidden=!lib;$('juros').hidden=!jr;$('inflacao').hidden=!ip;$('pib').hidden=lib||ip||jr
+ document.title=(lib?book?.[1]||'Biblioteca':jr?'Juros e política monetária':ip?'Inflação · IPCA':'PIB brasileiro')+' · Macro Brasil'
+ $('switch').querySelectorAll('a').forEach((a,i)=>a.classList.toggle('current',i===(lib?3:jr?2:ip?1:0)))
+ if(lib)libraryView(book?.[0])
+ else if(jr){if(refreshRates)refreshRates();else refreshRates=ratesInit()}else if(ip)inflation();else{draw();window.dispatchEvent(new Event('resize'))}
+ const dest=graph||(book&&$(hash))
+ if(dest)requestAnimationFrame(()=>dest.scrollIntoView({block:'start'}))
+ else window.scrollTo(0,0)
 }
 window.addEventListener('hashchange',route)
 window.addEventListener('resize',()=>{if(!$('inflacao').hidden)inflation()})
